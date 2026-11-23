@@ -4,7 +4,7 @@ import http.server
 import socketserver
 import json
 import os
-from calx_lexer import tokenize, LexicalError
+from calx_lexer import tokenize
 
 PORT = 8000
 

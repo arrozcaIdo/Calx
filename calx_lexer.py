@@ -266,36 +266,41 @@ DELIMITER_CHARS = set("()[]{},:.")
 # SCANNER ENGINE
 # =============================================================================
 
-class LexicalError(Exception):
-    pass
-
-
 def is_word_char(c):
     return c.isascii() and (c.isalnum() or c == "_")
-
 
 def end_of_word(text, pos):
     while pos < len(text) and is_word_char(text[pos]):
         pos += 1
     return pos
 
-
-def duration_candidate_end(text, pos):
-    cursor = pos
-    for group_index in range(3):
-        while cursor < len(text) and text[cursor].isdigit():
-            cursor += 1
-        if group_index < 2:
-            if cursor >= len(text) or text[cursor] != ":":
-                return None
-            cursor += 1
-    return cursor
-
-
 def end_of_line(text, pos):
     nl = text.find("\n", pos)
     return len(text) if nl == -1 else nl
 
+def next_state(table, state, ch):
+    if state not in table:
+        return None
+    for label, target in table[state].items():
+        if label in GROUPS:
+            if GROUPS[label](ch):
+                return target
+        elif label == ch:
+            return target
+    return None
+
+def longest_match(accept, table, text, pos):
+    state = "Q1"
+    longest = -1
+    i = pos
+    while i < len(text):
+        state = next_state(table, state, text[i])
+        if state is None:
+            break
+        i += 1
+        if state in accept:
+            longest = i
+    return longest
 
 def has_spaced_projection(text, pos):
     cursor = pos + 1
@@ -313,31 +318,16 @@ def has_spaced_projection(text, pos):
         cursor += 1
     return has_space and cursor < len(text) and text[cursor] == "("
 
-
-def next_state(table, state, ch):
-    if state not in table:
-        return None
-    for label, target in table[state].items():
-        if label in GROUPS:
-            if GROUPS[label](ch):
-                return target
-        elif label == ch:
-            return target
-    return None
-
-
-def longest_match(accept, table, text, pos):
-    state = "Q1"
-    longest = -1
-    i = pos
-    while i < len(text):
-        state = next_state(table, state, text[i])
-        if state is None:
-            break
-        i += 1
-        if state in accept:
-            longest = i
-    return longest
+def duration_candidate_end(text, pos):
+    cursor = pos
+    for group_index in range(3):
+        while cursor < len(text) and text[cursor].isdigit():
+            cursor += 1
+        if group_index < 2:
+            if cursor >= len(text) or text[cursor] != ":":
+                return None
+            cursor += 1
+    return cursor
 
 # Catches errors
 def validate_candidate(text, pos, token_type, end):
@@ -390,7 +380,7 @@ def validate_candidate(text, pos, token_type, end):
         bad_id = text[pos:bad_end]
         return (
             "LEXICAL_ERROR",
-            f"{bad_id} -> Rule 1 violated: Identifiers cannot begin with a digit",
+            f"{bad_id} -> Invalid format.",
             bad_end,
         )
 
@@ -445,6 +435,7 @@ def tokenize(text):
     while pos < len(text):
         ch = text[pos]
 
+        # STEP 1
         # Whole-Operator Chunking
         if ch in OPERATOR_CHARS:
             end = pos
@@ -462,6 +453,7 @@ def tokenize(text):
             pos = end
             continue
 
+        # STEP 2
         # Table-driven DFA matching
         best_token, best_end = None, pos
         for token_type, accept, table in MACHINES:
@@ -469,16 +461,10 @@ def tokenize(text):
             if end > best_end:
                 best_token, best_end = token_type, end
 
+        # STEP 3
         # Unrecognized character or unterminated string/comment
         if best_token is None:  
-            if ch == "\\":
-                tokens.append((
-                    "LEXICAL_ERROR",
-                    f"{ch} -> Misplaced escape character"
-                ))
-                pos += 1
-                
-            elif text.startswith('"""', pos):
+            if text.startswith('"""', pos):
                 tokens.append((
                     "LEXICAL_ERROR",
                     f"{text[pos:]} -> Unterminated multi-line comment (missing closing '\"\"\"')"
@@ -499,10 +485,11 @@ def tokenize(text):
                 pos += 1
             continue
 
+        # STEP 4
         # Validate matched token
         resolved_type, lexeme, next_pos = validate_candidate(text, pos, best_token, best_end)
 
-        if resolved_type not in ("BLANK", "COMMENT", "MULTI_COMMENT"):
+        if resolved_type not in ("BLANK", "COMMENT", "MULTI_COMMENT", "NEWLINE"):
             tokens.append((resolved_type, lexeme))
 
         pos = next_pos
