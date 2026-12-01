@@ -31,6 +31,8 @@
       display: flex;
     }
 
+    tbody tr { border-color: #1b2847 !important; }
+
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #060b19; }
     ::-webkit-scrollbar-thumb { background: #1b2847; border-radius: 4px; border: 1px solid #26375e; }
@@ -64,7 +66,7 @@
       </div>
     </div>
 
-    <!-- Header Controls (Pure HTML Links/Forms) -->
+    <!-- Header Controls (Pure HTML Links) -->
     <div class="flex items-center gap-2.5 text-xs">
       <a href="/" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-calx-border hover:border-yellow-400/40 transition flex items-center gap-1.5 font-medium shadow-sm">
         <svg class="w-3.5 h-3.5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -149,42 +151,54 @@
 
   </main>
 
-  <!-- Help & Rules Modal (Pure CSS :target) -->
+  <!-- Help & Rules Modal (Exact Original Contents + Pure CSS :target) -->
   <div id="help-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 items-center justify-center p-4">
-    <div class="bg-calx-panel border border-calx-border rounded-xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden font-sans">
-      <div class="p-4 border-b border-calx-border flex items-center justify-between bg-calx-header">
-        <h3 class="text-sm font-bold text-yellow-400 flex items-center gap-2 font-mono">
-          <span>#</span> Calx Lexical Specification &amp; Rules
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden font-sans">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-800/60">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2 font-mono">
+          <span class="text-yellow-400">#</span> Calx Lexical Specification &amp; Rules
         </h3>
-        <a href="#" class="text-slate-400 hover:text-white p-1 rounded hover:bg-slate-800 transition">
+        <a href="#" class="text-slate-400 hover:text-white p-1 rounded hover:bg-slate-700 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
           </svg>
         </a>
       </div>
       <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-300 leading-relaxed font-sans">
+
         <section class="space-y-1.5">
           <h4 class="font-bold text-sky-400 font-mono text-sm">1. Identifier Finite State Machine (DFA) Rules</h4>
           <ul class="list-disc list-inside space-y-1 text-slate-300 pl-1">
-            <li>Must begin strictly with an uppercase letter, lowercase letter, or underscore (<code class="bg-slate-900 px-1 py-0.5 rounded text-yellow-300 font-mono">_</code>).</li>
-            <li><strong>Rejects leading digits:</strong> tokens starting with a digit like <code class="bg-slate-900 px-1 py-0.5 rounded text-rose-300 font-mono">1mol</code> or <code class="bg-slate-900 px-1 py-0.5 rounded text-rose-300 font-mono">3_energy</code> emit a <code class="text-rose-400 font-mono">LEXICAL_ERROR</code>.</li>
-            <li><strong>No hyphens allowed:</strong> <code class="bg-slate-900 px-1 py-0.5 rounded text-rose-300 font-mono">sample-mass</code> splits at the minus operator or triggers a lexical error.</li>
-            <li><strong>Case-sensitive:</strong> <code class="text-sky-300 font-mono">Float</code> is a type specifier; <code class="text-emerald-300 font-mono">float</code> is an identifier.</li>
-            <li>Built-in units (<code class="text-yellow-300 font-mono">m</code>, <code class="text-yellow-300 font-mono">g</code>, <code class="text-yellow-300 font-mono">s</code>, <code class="text-yellow-300 font-mono">L</code>, <code class="text-yellow-300 font-mono">mol</code>, etc.) are reserved words and cannot be used as identifiers.</li>
+            <li>Must begin strictly with an uppercase letter, lowercase letter, or underscore (<code class="bg-slate-800 px-1 py-0.5 rounded text-amber-300 font-mono">_</code>).</li>
+            <li><strong>Rejects leading digits:</strong> tokens starting with a digit like <code class="bg-slate-800 px-1 py-0.5 rounded text-rose-300 font-mono">1mol</code>, <code class="bg-slate-800 px-1 py-0.5 rounded text-rose-300 font-mono">2x</code>, <code class="bg-slate-800 px-1 py-0.5 rounded text-rose-300 font-mono">3_energy</code> trigger a fatal <code class="text-rose-400 font-mono">LexicalError</code>.</li>
+            <li><strong>No hyphens allowed:</strong> <code class="bg-slate-800 px-1 py-0.5 rounded text-rose-300 font-mono">sample-mass</code> triggers a <code class="text-rose-400 font-mono">LexicalError</code>.</li>
+            <li><strong>Case-sensitive:</strong> <code class="text-cyan-300 font-mono">Float</code> is a type specifier; <code class="text-emerald-300 font-mono">float</code> is treated as an identifier.</li>
+            <li>Cannot match reserved keywords, type specifiers, dimension classes, or noise words.</li>
           </ul>
         </section>
 
         <section class="space-y-1.5">
-          <h4 class="font-bold text-sky-400 font-mono text-sm">2. Character Set (&Sigma;) &amp; String Escape Sequences</h4>
-          <p>Calx accepts plain ASCII characters. Symbols outside &Sigma; (such as <code class="text-rose-300 font-mono">$</code>, <code class="text-rose-300 font-mono">;</code>, <code class="text-rose-300 font-mono">°</code>, or <code class="text-rose-300 font-mono">&Aring;</code>) emit a <code class="text-rose-400 font-mono">LEXICAL_ERROR</code>. Inside string literals, <code class="text-yellow-300 font-mono">\n</code> emits <code class="text-sky-300 font-mono">NEWLINE</code> and <code class="text-yellow-300 font-mono">\t</code> emits <code class="text-sky-300 font-mono">TAB</code>.</p>
+          <h4 class="font-bold text-sky-400 font-mono text-sm">2. Character Set (&Sigma;) &amp; Physical Units</h4>
+          <p>Calx accepts plain ASCII characters. Symbols outside &Sigma; (such as <code class="text-rose-300 font-mono">$</code>, <code class="text-rose-300 font-mono">;</code>, <code class="text-rose-300 font-mono">°</code>, or <code class="text-rose-300 font-mono">&Aring;</code>) throw a <code class="text-rose-400 font-mono">LexicalError</code>. Use standard ASCII names like <code class="text-cyan-300 font-mono">Angstrom</code> or <code class="text-cyan-300 font-mono">Celsius</code>.</p>
+          <div class="grid grid-cols-2 gap-2 mt-2 font-mono text-[11px]">
+            <div class="bg-slate-950 p-2 rounded border border-slate-800">
+              <span class="text-purple-400 font-semibold block mb-1">Domain Operators:</span>
+              <p class="text-slate-400">&lt;=&gt; (rev), =&gt; (fwd), -&gt; (arrow), @ (matrix)</p>
+            </div>
+            <div class="bg-slate-950 p-2 rounded border border-slate-800">
+              <span class="text-emerald-400 font-semibold block mb-1">Compound Units:</span>
+              <p class="text-slate-400">kcal/mol, kJ/mol, mol, Kelvin, Debye, eV...</p>
+            </div>
+          </div>
         </section>
 
         <section class="space-y-1.5">
-          <h4 class="font-bold text-sky-400 font-mono text-sm">3. Off-side Block Scoping</h4>
-          <p>Block headers ending in <code class="text-yellow-300 font-mono">:</code> indent in multiples of <strong>4 spaces</strong>.</p>
+          <h4 class="font-bold text-sky-400 font-mono text-sm">3. Off-side Block Scoping (Indentation)</h4>
+          <p>Block headers ending in <code class="text-amber-300 font-mono">:</code> must be indented in exact multiples of <strong>4 spaces</strong>. Irregular indentations (e.g. 2 or 3 spaces) or unaligned dedents raise an <code class="text-rose-400 font-mono">IndentationError</code>.</p>
         </section>
+
       </div>
-      <div class="p-3 bg-calx-header border-t border-calx-border flex justify-end">
+      <div class="p-3 bg-slate-800/80 border-t border-slate-800 flex justify-end">
         <a href="#" class="px-4 py-1.5 rounded-lg bg-yellow-400/15 hover:bg-yellow-400/25 text-yellow-300 border border-yellow-400/40 font-medium text-xs transition">
           Got it
         </a>
