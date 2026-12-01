@@ -1,0 +1,1176 @@
+{
+  "elements": {
+    "H": {
+      "atomic_number": 1,
+      "atomic_mass": 1.008,
+      "valency": 1,
+      "covalent_radius": 0.31
+    },
+    "He": {
+      "atomic_number": 2,
+      "atomic_mass": 4.0026,
+      "valency": 0,
+      "covalent_radius": 0.28
+    },
+    "Li": {
+      "atomic_number": 3,
+      "atomic_mass": 6.94,
+      "valency": 1,
+      "covalent_radius": 1.28
+    },
+    "Be": {
+      "atomic_number": 4,
+      "atomic_mass": 9.0122,
+      "valency": 2,
+      "covalent_radius": 0.96
+    },
+    "B": {
+      "atomic_number": 5,
+      "atomic_mass": 10.81,
+      "valency": 3,
+      "covalent_radius": 0.84
+    },
+    "C": {
+      "atomic_number": 6,
+      "atomic_mass": 12.011,
+      "valency": 4,
+      "covalent_radius": 0.76
+    },
+    "N": {
+      "atomic_number": 7,
+      "atomic_mass": 14.007,
+      "valency": 3,
+      "covalent_radius": 0.71
+    },
+    "O": {
+      "atomic_number": 8,
+      "atomic_mass": 15.999,
+      "valency": 2,
+      "covalent_radius": 0.66
+    },
+    "F": {
+      "atomic_number": 9,
+      "atomic_mass": 18.998,
+      "valency": 1,
+      "covalent_radius": 0.57
+    },
+    "Ne": {
+      "atomic_number": 10,
+      "atomic_mass": 20.18,
+      "valency": 0,
+      "covalent_radius": 0.58
+    },
+    "Na": {
+      "atomic_number": 11,
+      "atomic_mass": 22.99,
+      "valency": 1,
+      "covalent_radius": 1.66
+    },
+    "Mg": {
+      "atomic_number": 12,
+      "atomic_mass": 24.305,
+      "valency": 2,
+      "covalent_radius": 1.41
+    },
+    "Al": {
+      "atomic_number": 13,
+      "atomic_mass": 26.982,
+      "valency": 3,
+      "covalent_radius": 1.21
+    },
+    "Si": {
+      "atomic_number": 14,
+      "atomic_mass": 28.085,
+      "valency": 4,
+      "covalent_radius": 1.11
+    },
+    "P": {
+      "atomic_number": 15,
+      "atomic_mass": 30.974,
+      "valency": 3,
+      "covalent_radius": 1.07
+    },
+    "S": {
+      "atomic_number": 16,
+      "atomic_mass": 32.06,
+      "valency": 2,
+      "covalent_radius": 1.05
+    },
+    "Cl": {
+      "atomic_number": 17,
+      "atomic_mass": 35.45,
+      "valency": 1,
+      "covalent_radius": 1.02
+    },
+    "Ar": {
+      "atomic_number": 18,
+      "atomic_mass": 39.948,
+      "valency": 0,
+      "covalent_radius": 1.06
+    },
+    "K": {
+      "atomic_number": 19,
+      "atomic_mass": 39.098,
+      "valency": 1,
+      "covalent_radius": 2.03
+    },
+    "Ca": {
+      "atomic_number": 20,
+      "atomic_mass": 40.078,
+      "valency": 2,
+      "covalent_radius": 1.76
+    },
+    "Sc": {
+      "atomic_number": 21,
+      "atomic_mass": 44.956,
+      "valency": 3,
+      "covalent_radius": 1.7
+    },
+    "Ti": {
+      "atomic_number": 22,
+      "atomic_mass": 47.867,
+      "valency": 4,
+      "covalent_radius": 1.6
+    },
+    "V": {
+      "atomic_number": 23,
+      "atomic_mass": 50.942,
+      "valency": 5,
+      "covalent_radius": 1.53
+    },
+    "Cr": {
+      "atomic_number": 24,
+      "atomic_mass": 51.996,
+      "valency": 6,
+      "covalent_radius": 1.39
+    },
+    "Mn": {
+      "atomic_number": 25,
+      "atomic_mass": 54.938,
+      "valency": 7,
+      "covalent_radius": 1.39
+    },
+    "Fe": {
+      "atomic_number": 26,
+      "atomic_mass": 55.845,
+      "valency": 3,
+      "covalent_radius": 1.32
+    },
+    "Co": {
+      "atomic_number": 27,
+      "atomic_mass": 58.933,
+      "valency": 3,
+      "covalent_radius": 1.26
+    },
+    "Ni": {
+      "atomic_number": 28,
+      "atomic_mass": 58.693,
+      "valency": 2,
+      "covalent_radius": 1.24
+    },
+    "Cu": {
+      "atomic_number": 29,
+      "atomic_mass": 63.546,
+      "valency": 2,
+      "covalent_radius": 1.32
+    },
+    "Zn": {
+      "atomic_number": 30,
+      "atomic_mass": 65.38,
+      "valency": 2,
+      "covalent_radius": 1.22
+    },
+    "Ga": {
+      "atomic_number": 31,
+      "atomic_mass": 69.723,
+      "valency": 3,
+      "covalent_radius": 1.22
+    },
+    "Ge": {
+      "atomic_number": 32,
+      "atomic_mass": 72.63,
+      "valency": 4,
+      "covalent_radius": 1.2
+    },
+    "As": {
+      "atomic_number": 33,
+      "atomic_mass": 74.922,
+      "valency": 3,
+      "covalent_radius": 1.19
+    },
+    "Se": {
+      "atomic_number": 34,
+      "atomic_mass": 78.971,
+      "valency": 2,
+      "covalent_radius": 1.2
+    },
+    "Br": {
+      "atomic_number": 35,
+      "atomic_mass": 79.904,
+      "valency": 1,
+      "covalent_radius": 1.2
+    },
+    "Kr": {
+      "atomic_number": 36,
+      "atomic_mass": 83.798,
+      "valency": 0,
+      "covalent_radius": 1.16
+    },
+    "Rb": {
+      "atomic_number": 37,
+      "atomic_mass": 85.468,
+      "valency": 1,
+      "covalent_radius": 2.2
+    },
+    "Sr": {
+      "atomic_number": 38,
+      "atomic_mass": 87.62,
+      "valency": 2,
+      "covalent_radius": 1.95
+    },
+    "Y": {
+      "atomic_number": 39,
+      "atomic_mass": 88.906,
+      "valency": 3,
+      "covalent_radius": 1.9
+    },
+    "Zr": {
+      "atomic_number": 40,
+      "atomic_mass": 91.224,
+      "valency": 4,
+      "covalent_radius": 1.75
+    },
+    "Nb": {
+      "atomic_number": 41,
+      "atomic_mass": 92.906,
+      "valency": 5,
+      "covalent_radius": 1.64
+    },
+    "Mo": {
+      "atomic_number": 42,
+      "atomic_mass": 95.95,
+      "valency": 6,
+      "covalent_radius": 1.54
+    },
+    "Tc": {
+      "atomic_number": 43,
+      "atomic_mass": 98.0,
+      "valency": 7,
+      "covalent_radius": 1.47
+    },
+    "Ru": {
+      "atomic_number": 44,
+      "atomic_mass": 101.07,
+      "valency": 4,
+      "covalent_radius": 1.46
+    },
+    "Rh": {
+      "atomic_number": 45,
+      "atomic_mass": 102.91,
+      "valency": 3,
+      "covalent_radius": 1.42
+    },
+    "Pd": {
+      "atomic_number": 46,
+      "atomic_mass": 106.42,
+      "valency": 2,
+      "covalent_radius": 1.39
+    },
+    "Ag": {
+      "atomic_number": 47,
+      "atomic_mass": 107.87,
+      "valency": 1,
+      "covalent_radius": 1.45
+    },
+    "Cd": {
+      "atomic_number": 48,
+      "atomic_mass": 112.41,
+      "valency": 2,
+      "covalent_radius": 1.44
+    },
+    "In": {
+      "atomic_number": 49,
+      "atomic_mass": 114.82,
+      "valency": 3,
+      "covalent_radius": 1.42
+    },
+    "Sn": {
+      "atomic_number": 50,
+      "atomic_mass": 118.71,
+      "valency": 4,
+      "covalent_radius": 1.39
+    },
+    "Sb": {
+      "atomic_number": 51,
+      "atomic_mass": 121.76,
+      "valency": 3,
+      "covalent_radius": 1.39
+    },
+    "Te": {
+      "atomic_number": 52,
+      "atomic_mass": 127.6,
+      "valency": 2,
+      "covalent_radius": 1.38
+    },
+    "I": {
+      "atomic_number": 53,
+      "atomic_mass": 126.9,
+      "valency": 1,
+      "covalent_radius": 1.39
+    },
+    "Xe": {
+      "atomic_number": 54,
+      "atomic_mass": 131.29,
+      "valency": 0,
+      "covalent_radius": 1.4
+    },
+    "Cs": {
+      "atomic_number": 55,
+      "atomic_mass": 132.91,
+      "valency": 1,
+      "covalent_radius": 2.44
+    },
+    "Ba": {
+      "atomic_number": 56,
+      "atomic_mass": 137.33,
+      "valency": 2,
+      "covalent_radius": 2.15
+    },
+    "La": {
+      "atomic_number": 57,
+      "atomic_mass": 138.91,
+      "valency": 3,
+      "covalent_radius": 2.07
+    },
+    "Ce": {
+      "atomic_number": 58,
+      "atomic_mass": 140.12,
+      "valency": 3,
+      "covalent_radius": 2.04
+    },
+    "Pr": {
+      "atomic_number": 59,
+      "atomic_mass": 140.91,
+      "valency": 3,
+      "covalent_radius": 2.03
+    },
+    "Nd": {
+      "atomic_number": 60,
+      "atomic_mass": 144.24,
+      "valency": 3,
+      "covalent_radius": 2.01
+    },
+    "Pm": {
+      "atomic_number": 61,
+      "atomic_mass": 145.0,
+      "valency": 3,
+      "covalent_radius": 1.99
+    },
+    "Sm": {
+      "atomic_number": 62,
+      "atomic_mass": 150.36,
+      "valency": 3,
+      "covalent_radius": 1.98
+    },
+    "Eu": {
+      "atomic_number": 63,
+      "atomic_mass": 151.96,
+      "valency": 3,
+      "covalent_radius": 1.98
+    },
+    "Gd": {
+      "atomic_number": 64,
+      "atomic_mass": 157.25,
+      "valency": 3,
+      "covalent_radius": 1.96
+    },
+    "Tb": {
+      "atomic_number": 65,
+      "atomic_mass": 158.93,
+      "valency": 3,
+      "covalent_radius": 1.94
+    },
+    "Dy": {
+      "atomic_number": 66,
+      "atomic_mass": 162.5,
+      "valency": 3,
+      "covalent_radius": 1.92
+    },
+    "Ho": {
+      "atomic_number": 67,
+      "atomic_mass": 164.93,
+      "valency": 3,
+      "covalent_radius": 1.92
+    },
+    "Er": {
+      "atomic_number": 68,
+      "atomic_mass": 167.26,
+      "valency": 3,
+      "covalent_radius": 1.89
+    },
+    "Tm": {
+      "atomic_number": 69,
+      "atomic_mass": 168.93,
+      "valency": 3,
+      "covalent_radius": 1.9
+    },
+    "Yb": {
+      "atomic_number": 70,
+      "atomic_mass": 173.05,
+      "valency": 3,
+      "covalent_radius": 1.87
+    },
+    "Lu": {
+      "atomic_number": 71,
+      "atomic_mass": 174.97,
+      "valency": 3,
+      "covalent_radius": 1.87
+    },
+    "Hf": {
+      "atomic_number": 72,
+      "atomic_mass": 178.49,
+      "valency": 4,
+      "covalent_radius": 1.75
+    },
+    "Ta": {
+      "atomic_number": 73,
+      "atomic_mass": 180.95,
+      "valency": 5,
+      "covalent_radius": 1.7
+    },
+    "W": {
+      "atomic_number": 74,
+      "atomic_mass": 183.84,
+      "valency": 6,
+      "covalent_radius": 1.62
+    },
+    "Re": {
+      "atomic_number": 75,
+      "atomic_mass": 186.21,
+      "valency": 7,
+      "covalent_radius": 1.51
+    },
+    "Os": {
+      "atomic_number": 76,
+      "atomic_mass": 190.23,
+      "valency": 4,
+      "covalent_radius": 1.44
+    },
+    "Ir": {
+      "atomic_number": 77,
+      "atomic_mass": 192.22,
+      "valency": 4,
+      "covalent_radius": 1.41
+    },
+    "Pt": {
+      "atomic_number": 78,
+      "atomic_mass": 195.08,
+      "valency": 4,
+      "covalent_radius": 1.36
+    },
+    "Au": {
+      "atomic_number": 79,
+      "atomic_mass": 196.97,
+      "valency": 3,
+      "covalent_radius": 1.36
+    },
+    "Hg": {
+      "atomic_number": 80,
+      "atomic_mass": 200.59,
+      "valency": 2,
+      "covalent_radius": 1.32
+    },
+    "Tl": {
+      "atomic_number": 81,
+      "atomic_mass": 204.38,
+      "valency": 1,
+      "covalent_radius": 1.45
+    },
+    "Pb": {
+      "atomic_number": 82,
+      "atomic_mass": 207.2,
+      "valency": 2,
+      "covalent_radius": 1.46
+    },
+    "Bi": {
+      "atomic_number": 83,
+      "atomic_mass": 208.98,
+      "valency": 3,
+      "covalent_radius": 1.48
+    },
+    "Po": {
+      "atomic_number": 84,
+      "atomic_mass": 209.0,
+      "valency": 2,
+      "covalent_radius": 1.4
+    },
+    "At": {
+      "atomic_number": 85,
+      "atomic_mass": 210.0,
+      "valency": 1,
+      "covalent_radius": 1.5
+    },
+    "Rn": {
+      "atomic_number": 86,
+      "atomic_mass": 222.0,
+      "valency": 0,
+      "covalent_radius": 1.5
+    },
+    "Fr": {
+      "atomic_number": 87,
+      "atomic_mass": 223.0,
+      "valency": 1,
+      "covalent_radius": 2.6
+    },
+    "Ra": {
+      "atomic_number": 88,
+      "atomic_mass": 226.0,
+      "valency": 2,
+      "covalent_radius": 2.21
+    },
+    "Ac": {
+      "atomic_number": 89,
+      "atomic_mass": 227.0,
+      "valency": 3,
+      "covalent_radius": 2.15
+    },
+    "Th": {
+      "atomic_number": 90,
+      "atomic_mass": 232.04,
+      "valency": 4,
+      "covalent_radius": 2.06
+    },
+    "Pa": {
+      "atomic_number": 91,
+      "atomic_mass": 231.04,
+      "valency": 5,
+      "covalent_radius": 2.0
+    },
+    "U": {
+      "atomic_number": 92,
+      "atomic_mass": 238.03,
+      "valency": 6,
+      "covalent_radius": 1.96
+    },
+    "Np": {
+      "atomic_number": 93,
+      "atomic_mass": 237.0,
+      "valency": 5,
+      "covalent_radius": 1.9
+    },
+    "Pu": {
+      "atomic_number": 94,
+      "atomic_mass": 244.0,
+      "valency": 4,
+      "covalent_radius": 1.87
+    },
+    "Am": {
+      "atomic_number": 95,
+      "atomic_mass": 243.0,
+      "valency": 3,
+      "covalent_radius": 1.8
+    },
+    "Cm": {
+      "atomic_number": 96,
+      "atomic_mass": 247.0,
+      "valency": 3,
+      "covalent_radius": 1.69
+    },
+    "Bk": {
+      "atomic_number": 97,
+      "atomic_mass": 247.0,
+      "valency": 3,
+      "covalent_radius": 1.68
+    },
+    "Cf": {
+      "atomic_number": 98,
+      "atomic_mass": 251.0,
+      "valency": 3,
+      "covalent_radius": 1.68
+    },
+    "Es": {
+      "atomic_number": 99,
+      "atomic_mass": 252.0,
+      "valency": 3,
+      "covalent_radius": 1.65
+    },
+    "Fm": {
+      "atomic_number": 100,
+      "atomic_mass": 257.0,
+      "valency": 3,
+      "covalent_radius": 1.67
+    },
+    "Md": {
+      "atomic_number": 101,
+      "atomic_mass": 258.0,
+      "valency": 3,
+      "covalent_radius": 1.73
+    },
+    "No": {
+      "atomic_number": 102,
+      "atomic_mass": 259.0,
+      "valency": 2,
+      "covalent_radius": 1.76
+    },
+    "Lr": {
+      "atomic_number": 103,
+      "atomic_mass": 266.0,
+      "valency": 3,
+      "covalent_radius": 1.61
+    },
+    "Rf": {
+      "atomic_number": 104,
+      "atomic_mass": 267.0,
+      "valency": 4,
+      "covalent_radius": 1.57
+    },
+    "Db": {
+      "atomic_number": 105,
+      "atomic_mass": 268.0,
+      "valency": 5,
+      "covalent_radius": 1.49
+    },
+    "Sg": {
+      "atomic_number": 106,
+      "atomic_mass": 269.0,
+      "valency": 6,
+      "covalent_radius": 1.43
+    },
+    "Bh": {
+      "atomic_number": 107,
+      "atomic_mass": 270.0,
+      "valency": 7,
+      "covalent_radius": 1.41
+    },
+    "Hs": {
+      "atomic_number": 108,
+      "atomic_mass": 277.0,
+      "valency": 8,
+      "covalent_radius": 1.34
+    },
+    "Mt": {
+      "atomic_number": 109,
+      "atomic_mass": 278.0,
+      "valency": 3,
+      "covalent_radius": 1.29
+    },
+    "Ds": {
+      "atomic_number": 110,
+      "atomic_mass": 281.0,
+      "valency": 2,
+      "covalent_radius": 1.28
+    },
+    "Rg": {
+      "atomic_number": 111,
+      "atomic_mass": 282.0,
+      "valency": 1,
+      "covalent_radius": 1.21
+    },
+    "Cn": {
+      "atomic_number": 112,
+      "atomic_mass": 285.0,
+      "valency": 2,
+      "covalent_radius": 1.22
+    },
+    "Nh": {
+      "atomic_number": 113,
+      "atomic_mass": 286.0,
+      "valency": 1,
+      "covalent_radius": 1.36
+    },
+    "Fl": {
+      "atomic_number": 114,
+      "atomic_mass": 289.0,
+      "valency": 2,
+      "covalent_radius": 1.43
+    },
+    "Mc": {
+      "atomic_number": 115,
+      "atomic_mass": 290.0,
+      "valency": 3,
+      "covalent_radius": 1.62
+    },
+    "Lv": {
+      "atomic_number": 116,
+      "atomic_mass": 293.0,
+      "valency": 2,
+      "covalent_radius": 1.75
+    },
+    "Ts": {
+      "atomic_number": 117,
+      "atomic_mass": 294.0,
+      "valency": 1,
+      "covalent_radius": 1.65
+    },
+    "Og": {
+      "atomic_number": 118,
+      "atomic_mass": 294.0,
+      "valency": 0,
+      "covalent_radius": 1.57
+    }
+  },
+
+  
+  "compounds": {
+    "water": {
+      "formula": "H2O",
+      "smiles": "O",
+      "charge": 0
+    },
+    "h2o": {
+      "formula": "H2O",
+      "smiles": "O",
+      "charge": 0
+    },
+    "hydrogen": {
+      "formula": "H2",
+      "smiles": "[H][H]",
+      "charge": 0
+    },
+    "h2": {
+      "formula": "H2",
+      "smiles": "[H][H]",
+      "charge": 0
+    },
+    "oxygen": {
+      "formula": "O2",
+      "smiles": "O=O",
+      "charge": 0
+    },
+    "o2": {
+      "formula": "O2",
+      "smiles": "O=O",
+      "charge": 0
+    },
+    "ozone": {
+      "formula": "O3",
+      "smiles": "[O-][O+]=O",
+      "charge": 0
+    },
+    "o3": {
+      "formula": "O3",
+      "smiles": "[O-][O+]=O",
+      "charge": 0
+    },
+    "nitrogen": {
+      "formula": "N2",
+      "smiles": "N#N",
+      "charge": 0
+    },
+    "n2": {
+      "formula": "N2",
+      "smiles": "N#N",
+      "charge": 0
+    },
+    "chlorine": {
+      "formula": "Cl2",
+      "smiles": "ClCl",
+      "charge": 0
+    },
+    "cl2": {
+      "formula": "Cl2",
+      "smiles": "ClCl",
+      "charge": 0
+    },
+    "bromine": {
+      "formula": "Br2",
+      "smiles": "BrBr",
+      "charge": 0
+    },
+    "br2": {
+      "formula": "Br2",
+      "smiles": "BrBr",
+      "charge": 0
+    },
+    "iodine": {
+      "formula": "I2",
+      "smiles": "II",
+      "charge": 0
+    },
+    "i2": {
+      "formula": "I2",
+      "smiles": "II",
+      "charge": 0
+    },
+    "fluorine": {
+      "formula": "F2",
+      "smiles": "FF",
+      "charge": 0
+    },
+    "f2": {
+      "formula": "F2",
+      "smiles": "FF",
+      "charge": 0
+    },
+    "carbon monoxide": {
+      "formula": "CO",
+      "smiles": "[C-]#[O+]",
+      "charge": 0
+    },
+    "co": {
+      "formula": "CO",
+      "smiles": "[C-]#[O+]",
+      "charge": 0
+    },
+    "carbon dioxide": {
+      "formula": "CO2",
+      "smiles": "O=C=O",
+      "charge": 0
+    },
+    "co2": {
+      "formula": "CO2",
+      "smiles": "O=C=O",
+      "charge": 0
+    },
+    "ammonia": {
+      "formula": "NH3",
+      "smiles": "N",
+      "charge": 0
+    },
+    "nh3": {
+      "formula": "NH3",
+      "smiles": "N",
+      "charge": 0
+    },
+    "nitric oxide": {
+      "formula": "NO",
+      "smiles": "[N]=O",
+      "charge": 0
+    },
+    "nitrogen dioxide": {
+      "formula": "NO2",
+      "smiles": "[N+](=O)[O-]",
+      "charge": 0
+    },
+    "sulfur dioxide": {
+      "formula": "SO2",
+      "smiles": "O=S=O",
+      "charge": 0
+    },
+    "sulfur trioxide": {
+      "formula": "SO3",
+      "smiles": "O=S(=O)=O",
+      "charge": 0
+    },
+    "hydrogen peroxide": {
+      "formula": "H2O2",
+      "smiles": "OO",
+      "charge": 0
+    },
+    "h2o2": {
+      "formula": "H2O2",
+      "smiles": "OO",
+      "charge": 0
+    },
+    "hydrochloric acid": {
+      "formula": "HCl",
+      "smiles": "Cl",
+      "charge": 0
+    },
+    "hcl": {
+      "formula": "HCl",
+      "smiles": "Cl",
+      "charge": 0
+    },
+    "sulfuric acid": {
+      "formula": "H2SO4",
+      "smiles": "OS(=O)(=O)O",
+      "charge": 0
+    },
+    "h2so4": {
+      "formula": "H2SO4",
+      "smiles": "OS(=O)(=O)O",
+      "charge": 0
+    },
+    "nitric acid": {
+      "formula": "HNO3",
+      "smiles": "O[N+](=O)[O-]",
+      "charge": 0
+    },
+    "hno3": {
+      "formula": "HNO3",
+      "smiles": "O[N+](=O)[O-]",
+      "charge": 0
+    },
+    "phosphoric acid": {
+      "formula": "H3PO4",
+      "smiles": "OP(=O)(O)O",
+      "charge": 0
+    },
+    "carbonic acid": {
+      "formula": "H2CO3",
+      "smiles": "OC(=O)O",
+      "charge": 0
+    },
+    "sodium hydroxide": {
+      "formula": "NaOH",
+      "smiles": "[Na+].[OH-]",
+      "charge": 0
+    },
+    "naoh": {
+      "formula": "NaOH",
+      "smiles": "[Na+].[OH-]",
+      "charge": 0
+    },
+    "potassium hydroxide": {
+      "formula": "KOH",
+      "smiles": "[K+].[OH-]",
+      "charge": 0
+    },
+    "sodium chloride": {
+      "formula": "NaCl",
+      "smiles": "[Na+].[Cl-]",
+      "charge": 0
+    },
+    "nacl": {
+      "formula": "NaCl",
+      "smiles": "[Na+].[Cl-]",
+      "charge": 0
+    },
+    "calcium carbonate": {
+      "formula": "CaCO3",
+      "smiles": "[Ca+2].[O-]C([O-])=O",
+      "charge": 0
+    },
+    "sodium bicarbonate": {
+      "formula": "NaHCO3",
+      "smiles": "[Na+].OC([O-])=O",
+      "charge": 0
+    },
+    "methane": {
+      "formula": "CH4",
+      "smiles": "C",
+      "charge": 0
+    },
+    "ch4": {
+      "formula": "CH4",
+      "smiles": "C",
+      "charge": 0
+    },
+    "ethane": {
+      "formula": "C2H6",
+      "smiles": "CC",
+      "charge": 0
+    },
+    "ethene": {
+      "formula": "C2H4",
+      "smiles": "C=C",
+      "charge": 0
+    },
+    "ethylene": {
+      "formula": "C2H4",
+      "smiles": "C=C",
+      "charge": 0
+    },
+    "ethyne": {
+      "formula": "C2H2",
+      "smiles": "C#C",
+      "charge": 0
+    },
+    "acetylene": {
+      "formula": "C2H2",
+      "smiles": "C#C",
+      "charge": 0
+    },
+    "propane": {
+      "formula": "C3H8",
+      "smiles": "CCC",
+      "charge": 0
+    },
+    "butane": {
+      "formula": "C4H10",
+      "smiles": "CCCC",
+      "charge": 0
+    },
+    "pentane": {
+      "formula": "C5H12",
+      "smiles": "CCCCC",
+      "charge": 0
+    },
+    "hexane": {
+      "formula": "C6H14",
+      "smiles": "CCCCCC",
+      "charge": 0
+    },
+    "cyclohexane": {
+      "formula": "C6H12",
+      "smiles": "C1CCCCC1",
+      "charge": 0
+    },
+    "benzene": {
+      "formula": "C6H6",
+      "smiles": "c1ccccc1",
+      "charge": 0
+    },
+    "c6h6": {
+      "formula": "C6H6",
+      "smiles": "c1ccccc1",
+      "charge": 0
+    },
+    "toluene": {
+      "formula": "C7H8",
+      "smiles": "Cc1ccccc1",
+      "charge": 0
+    },
+    "naphthalene": {
+      "formula": "C10H8",
+      "smiles": "c1ccc2ccccc2c1",
+      "charge": 0
+    },
+    "methanol": {
+      "formula": "CH4O",
+      "smiles": "CO",
+      "charge": 0
+    },
+    "ch3oh": {
+      "formula": "CH4O",
+      "smiles": "CO",
+      "charge": 0
+    },
+    "ethanol": {
+      "formula": "C2H6O",
+      "smiles": "CCO",
+      "charge": 0
+    },
+    "c2h5oh": {
+      "formula": "C2H6O",
+      "smiles": "CCO",
+      "charge": 0
+    },
+    "isopropanol": {
+      "formula": "C3H8O",
+      "smiles": "CC(O)C",
+      "charge": 0
+    },
+    "acetone": {
+      "formula": "C3H6O",
+      "smiles": "CC(=O)C",
+      "charge": 0
+    },
+    "formaldehyde": {
+      "formula": "CH2O",
+      "smiles": "C=O",
+      "charge": 0
+    },
+    "acetaldehyde": {
+      "formula": "C2H4O",
+      "smiles": "CC=O",
+      "charge": 0
+    },
+    "formic acid": {
+      "formula": "CH2O2",
+      "smiles": "OC=O",
+      "charge": 0
+    },
+    "acetic acid": {
+      "formula": "C2H4O2",
+      "smiles": "CC(=O)O",
+      "charge": 0
+    },
+    "ch3cooh": {
+      "formula": "C2H4O2",
+      "smiles": "CC(=O)O",
+      "charge": 0
+    },
+    "chloroform": {
+      "formula": "CHCl3",
+      "smiles": "ClC(Cl)Cl",
+      "charge": 0
+    },
+    "dichloromethane": {
+      "formula": "CH2Cl2",
+      "smiles": "ClCCl",
+      "charge": 0
+    },
+    "diethyl ether": {
+      "formula": "C4H10O",
+      "smiles": "CCOCC",
+      "charge": 0
+    },
+    "thf": {
+      "formula": "C4H8O",
+      "smiles": "C1CCOC1",
+      "charge": 0
+    },
+    "dmso": {
+      "formula": "C2H6OS",
+      "smiles": "CS(=O)C",
+      "charge": 0
+    },
+    "acetonitrile": {
+      "formula": "C2H3N",
+      "smiles": "CC#N",
+      "charge": 0
+    },
+    "dmf": {
+      "formula": "C3H7NO",
+      "smiles": "CN(C)C=O",
+      "charge": 0
+    },
+    "glucose": {
+      "formula": "C6H12O6",
+      "smiles": "C(C1C(C(C(C(O1)O)O)O)O)O",
+      "charge": 0
+    },
+    "c6h12o6": {
+      "formula": "C6H12O6",
+      "smiles": "C(C1C(C(C(C(O1)O)O)O)O)O",
+      "charge": 0
+    },
+    "fructose": {
+      "formula": "C6H12O6",
+      "smiles": "OCC1OC(O)(CO)C(O)C1O",
+      "charge": 0
+    },
+    "sucrose": {
+      "formula": "C12H22O11",
+      "smiles": "OCC1OC(OC2(CO)OC(CO)C(O)C2O)C(O)C(O)C1O",
+      "charge": 0
+    },
+    "urea": {
+      "formula": "CH4N2O",
+      "smiles": "NC(=O)N",
+      "charge": 0
+    },
+    "glycine": {
+      "formula": "C2H5NO2",
+      "smiles": "NCC(=O)O",
+      "charge": 0
+    },
+    "alanine": {
+      "formula": "C3H7NO2",
+      "smiles": "CC(N)C(=O)O",
+      "charge": 0
+    },
+    "aspirin": {
+      "formula": "C9H8O4",
+      "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "charge": 0
+    },
+    "c9h8o4": {
+      "formula": "C9H8O4",
+      "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+      "charge": 0
+    },
+    "caffeine": {
+      "formula": "C8H10N4O2",
+      "smiles": "Cn1cnc2c1c(=O)n(C)c(=O)n2C",
+      "charge": 0
+    },
+    "paracetamol": {
+      "formula": "C8H9NO2",
+      "smiles": "CC(=O)Nc1ccc(O)cc1",
+      "charge": 0
+    },
+    "acetaminophen": {
+      "formula": "C8H9NO2",
+      "smiles": "CC(=O)Nc1ccc(O)cc1",
+      "charge": 0
+    },
+    "ibuprofen": {
+      "formula": "C13H18O2",
+      "smiles": "CC(C)Cc1ccc(cc1)C(C)C(=O)O",
+      "charge": 0
+    }
+  }
+}
