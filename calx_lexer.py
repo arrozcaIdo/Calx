@@ -324,12 +324,6 @@ def duration_candidate_end(text, pos):
 
 
 def scan_string_tokens(text, pos, tokens):
-    """
-    Tokenizes a standard string starting at pos (where text[pos] is '"' or "'").
-    Emits STRING_DEL for opening/closing quotes, STRING_LIT for text segments,
-    and NEWLINE / TAB when \\n or \\t appear inside the string.
-    Unclosed strings at EOL/EOF emit STRING_DEL and STRING_LIT without error.
-    """
     quote = text[pos]
     tokens.append(("STRING_DEL", quote))
     pos += 1
