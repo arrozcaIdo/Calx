@@ -1,5 +1,4 @@
-
-# evaluates input against multiple DFA transition tables; longest valid match wins 
+# evaluates input against multiple DFA transition tables; longest valid match wins
 
 GROUPS = {
     "ALPHABET":           lambda c: ("a" <= c <= "z") or ("A" <= c <= "Z"),
@@ -9,7 +8,9 @@ GROUPS = {
     "NOT_QUOTE":          lambda c: c != '"',
     "NOT_DOUBLE_STRING":  lambda c: c not in ('"', "\\", "\n", "\r"),
     "NOT_SINGLE_STRING":  lambda c: c not in ("'", "\\", "\n", "\r"),
+    "ROW_CHAR":           lambda c: c not in ("[", "]", "\n", "\r"),
 }
+
 
 def word_table(words):
     table = {"Q1": {}}
@@ -52,15 +53,15 @@ SIMULATION_KEYWORDS = [
     "scheduler", "cpus", "memory", "walltime"
 ]
 
-FUNCTION_KEYWORDS = ["def", "return"]
-CONDITIONAL_KEYWORDS = ["if", "elif", "else", "match", "case"]
+FUNCTION_KEYWORDS     = ["def", "return"]
+CONDITIONAL_KEYWORDS  = ["if", "elif", "else", "match", "case"]
 LOOP_CONTROL_KEYWORDS = ["for", "in", "while", "break", "continue", "range"]
-STATEMENT_KEYWORDS = ["pass", "yield"]
-IO_KEYWORDS      = ["print", "read"]
-MODULE_KEYWORDS  = ["from", "import"]
-LOGICAL_KEYWORDS = ["is", "not", "and", "or"]
+STATEMENT_KEYWORDS    = ["pass", "yield"]
+IO_KEYWORDS           = ["print", "read"]
+MODULE_KEYWORDS       = ["from", "import"]
+LOGICAL_KEYWORDS      = ["is", "not", "and", "or"]
 
-TYPE_SPECS = ["Float", "Integer", "Boolean", "String", "mol", "Vector", "Matrix"]
+TYPE_SPECS  = ["Float", "Integer", "Boolean", "String", "mol", "Vector", "Matrix"]
 DIM_CLASSES = ["Length", "Mass", "Time", "Temp", "Pressure", "Energy", "Amount", "Volume", "Dipole", "Data"]
 UNITS = [
     "kcal/mol", "kJ/mol",
@@ -124,6 +125,14 @@ DURATION_TABLE = {
 }
 DURATION_ACCEPT = ["Q9"]
 
+# Matches an inner matrix/vector row literal such as [1.0, 0.0, 0.0]
+MATRIX_ROW_TABLE = {
+    "Q1": {"[": "Q2"},
+    "Q2": {"ROW_CHAR": "Q2", "]": "Q3"},
+    "Q3": {},
+}
+MATRIX_ROW_ACCEPT = ["Q3"]
+
 # Multi-char and single-char operators
 VALID_OPERATORS = {
     "<=>": "REL_OP",
@@ -159,29 +168,6 @@ DELIM_RBRACE_TABLE, DELIM_RBRACE_ACCEPT     = symbol_table("}")
 DELIM_COLON_TABLE, DELIM_COLON_ACCEPT       = symbol_table(":")
 DELIM_COMMA_TABLE, DELIM_COMMA_ACCEPT       = symbol_table(",")
 DELIM_DOT_TABLE, DELIM_DOT_ACCEPT           = symbol_table(".")
-
-STRING_TABLE = {
-    "Q1": {'"': "Q2", "'": "Q6"},
-    "Q2": {"NOT_DOUBLE_STRING": "Q2", "\\": "Q3", '"': "Q4"},
-    "Q3": {"NOT_NEWLINE": "Q2"},
-    "Q4": {},
-    "Q6": {"NOT_SINGLE_STRING": "Q6", "\\": "Q7", "'": "Q8"},
-    "Q7": {"NOT_NEWLINE": "Q6"},
-    "Q8": {},
-}
-STRING_ACCEPT = ["Q4", "Q8"]
-
-FSTRING_TABLE = {
-    "Q1": {"f": "Q2", "F": "Q2"},
-    "Q2": {'"': "Q3", "'": "Q7"},
-    "Q3": {"NOT_DOUBLE_STRING": "Q3", "\\": "Q4", '"': "Q5"},
-    "Q4": {"NOT_NEWLINE": "Q3"},
-    "Q5": {},
-    "Q7": {"NOT_SINGLE_STRING": "Q7", "\\": "Q8", "'": "Q9"},
-    "Q8": {"NOT_NEWLINE": "Q7"},
-    "Q9": {},
-}
-FSTRING_ACCEPT = ["Q5", "Q9"]
 
 SINGLE_COMMENT_TABLE = {
     "Q1": {"#": "Q2"},
@@ -228,15 +214,14 @@ MACHINES = [
     ("STATE_FLAG",        STATE_FLAG_ACCEPT,       STATE_FLAG_TABLE),
     ("NOISE_WORD",        NOISE_WORD_ACCEPT,       NOISE_WORD_TABLE),
 
-    ("BOOL_LIT",          BOOL_LIT_ACCEPT,          BOOL_LIT_TABLE),
-    ("NULL_LIT",          NULL_LIT_ACCEPT,          NULL_LIT_TABLE),
+    ("BOOL_LIT",          BOOL_LIT_ACCEPT,         BOOL_LIT_TABLE),
+    ("NULL_LIT",          NULL_LIT_ACCEPT,         NULL_LIT_TABLE),
     ("DURATION",          DURATION_ACCEPT,         DURATION_TABLE),
     ("FLOAT_LIT",         FLOAT_ACCEPT,            FLOAT_TABLE),
     ("INT_LIT",           INTEGER_ACCEPT,          INTEGER_TABLE),
-    ("FSTRING_LIT",       FSTRING_ACCEPT,          FSTRING_TABLE),
     ("IDENTIFIER",        IDENTIFIER_ACCEPT,       IDENTIFIER_TABLE),
     ("MULTI_COMMENT",     MULTI_COMMENT_ACCEPT,    MULTI_COMMENT_TABLE),
-    ("STRING_LIT",        STRING_ACCEPT,           STRING_TABLE),
+    ("MATRIX_LIT",        MATRIX_ROW_ACCEPT,       MATRIX_ROW_TABLE),
 
     ("DELIM_LPAREN",      DELIM_LPAREN_ACCEPT,     DELIM_LPAREN_TABLE),
     ("DELIM_RPAREN",      DELIM_RPAREN_ACCEPT,     DELIM_RPAREN_TABLE),
@@ -254,13 +239,15 @@ MACHINES = [
 ]
 
 WORD_TOKENS = {
-    "KW_DOMAIN", "KW_FUNCTION", "KW_CONDITIONAL", "KW_LOOP_CONTROL", "KW_STATEMENT", "KW_IO", "KW_MODULE", "KW_LOGICAL", "KW_SIM",
-    "KW_PROJECTION", "KW_MOL_ATTRIBUTE", "TYPE_SPEC", "DIM_CLASS", "UNIT",
-    "STATE_FLAG", "NOISE_WORD", "BOOL_LIT", "NULL_LIT", "IDENTIFIER"
+    "KW_DOMAIN", "KW_FUNCTION", "KW_CONDITIONAL", "KW_LOOP_CONTROL", "KW_STATEMENT",
+    "KW_IO", "KW_MODULE", "KW_LOGICAL", "KW_SIM", "KW_PROJECTION", "KW_MOL_ATTRIBUTE",
+    "TYPE_SPEC", "DIM_CLASS", "UNIT", "STATE_FLAG", "NOISE_WORD", "BOOL_LIT",
+    "NULL_LIT", "IDENTIFIER"
 }
 
 OPERATOR_CHARS = set("+-*/%^=<>!@")
 DELIMITER_CHARS = set("()[]{},:.")
+
 
 # =============================================================================
 # SCANNER ENGINE
@@ -269,14 +256,17 @@ DELIMITER_CHARS = set("()[]{},:.")
 def is_word_char(c):
     return c.isascii() and (c.isalnum() or c == "_")
 
+
 def end_of_word(text, pos):
     while pos < len(text) and is_word_char(text[pos]):
         pos += 1
     return pos
 
+
 def end_of_line(text, pos):
     nl = text.find("\n", pos)
     return len(text) if nl == -1 else nl
+
 
 def next_state(table, state, ch):
     if state not in table:
@@ -288,6 +278,7 @@ def next_state(table, state, ch):
         elif label == ch:
             return target
     return None
+
 
 def longest_match(accept, table, text, pos):
     state = "Q1"
@@ -301,6 +292,7 @@ def longest_match(accept, table, text, pos):
         if state in accept:
             longest = i
     return longest
+
 
 def has_spaced_projection(text, pos):
     cursor = pos + 1
@@ -318,6 +310,7 @@ def has_spaced_projection(text, pos):
         cursor += 1
     return has_space and cursor < len(text) and text[cursor] == "("
 
+
 def duration_candidate_end(text, pos):
     cursor = pos
     for group_index in range(3):
@@ -329,9 +322,140 @@ def duration_candidate_end(text, pos):
             cursor += 1
     return cursor
 
+
+def scan_string_tokens(text, pos, tokens):
+    """
+    Tokenizes a standard string starting at pos (where text[pos] is '"' or "'").
+    Emits STRING_DEL for opening/closing quotes, STRING_LIT for text segments,
+    and NEWLINE / TAB when \\n or \\t appear inside the string.
+    Unclosed strings at EOL/EOF emit STRING_DEL and STRING_LIT without error.
+    """
+    quote = text[pos]
+    tokens.append(("STRING_DEL", quote))
+    pos += 1
+    buf = []
+
+    while pos < len(text) and text[pos] not in ("\n", "\r"):
+        ch = text[pos]
+        if ch == quote:
+            if buf:
+                tokens.append(("STRING_LIT", "".join(buf)))
+            tokens.append(("STRING_DEL", quote))
+            return pos + 1
+
+        if ch == "\\" and pos + 1 < len(text) and text[pos + 1] not in ("\n", "\r"):
+            esc = text[pos + 1]
+            if esc == "n":
+                if buf:
+                    tokens.append(("STRING_LIT", "".join(buf)))
+                    buf = []
+                tokens.append(("NEWLINE", "\\n"))
+                pos += 2
+                continue
+            elif esc == "t":
+                if buf:
+                    tokens.append(("STRING_LIT", "".join(buf)))
+                    buf = []
+                tokens.append(("TAB", "\\t"))
+                pos += 2
+                continue
+            else:
+                buf.append("\\" + esc)
+                pos += 2
+                continue
+
+        buf.append(ch)
+        pos += 1
+
+    if buf:
+        tokens.append(("STRING_LIT", "".join(buf)))
+    return pos
+
+
+def scan_fstring_tokens(text, pos, tokens):
+    """
+    Tokenizes an f-string starting at pos (e.g., f"..." or F'...').
+    Emits FSTRING_START, FSTRING_MID, nested expression tokens inside { ... },
+    NEWLINE / TAB for \\n / \\t inside string parts, and FSTRING_END.
+    """
+    prefix = text[pos]
+    quote = text[pos + 1]
+    tokens.append(("FSTRING_START", prefix + quote))
+    pos += 2
+    buf = []
+
+    while pos < len(text) and text[pos] not in ("\n", "\r"):
+        ch = text[pos]
+        if ch == quote:
+            if buf:
+                tokens.append(("FSTRING_MID", "".join(buf)))
+            tokens.append(("FSTRING_END", quote))
+            return pos + 1
+
+        if ch == "\\" and pos + 1 < len(text) and text[pos + 1] not in ("\n", "\r"):
+            esc = text[pos + 1]
+            if esc == "n":
+                if buf:
+                    tokens.append(("FSTRING_MID", "".join(buf)))
+                    buf = []
+                tokens.append(("NEWLINE", "\\n"))
+                pos += 2
+                continue
+            elif esc == "t":
+                if buf:
+                    tokens.append(("FSTRING_MID", "".join(buf)))
+                    buf = []
+                tokens.append(("TAB", "\\t"))
+                pos += 2
+                continue
+            else:
+                buf.append("\\" + esc)
+                pos += 2
+                continue
+
+        if ch == "{":
+            if buf:
+                tokens.append(("FSTRING_MID", "".join(buf)))
+                buf = []
+            tokens.append(("DELIM_LBRACE", "{"))
+            pos += 1
+
+            # Extract balanced expression inside { ... } and tokenize normally
+            expr_start = pos
+            depth = 1
+            while pos < len(text) and text[pos] not in ("\n", "\r") and depth > 0:
+                if text[pos] == "{":
+                    depth += 1
+                elif text[pos] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                pos += 1
+
+            inner_expr = text[expr_start:pos]
+            if inner_expr:
+                tokens.extend(tokenize(inner_expr, bracket_depth=0))
+
+            if pos < len(text) and text[pos] == "}":
+                tokens.append(("DELIM_RBRACE", "}"))
+                pos += 1
+            continue
+
+        buf.append(ch)
+        pos += 1
+
+    if buf:
+        tokens.append(("FSTRING_MID", "".join(buf)))
+    return pos
+
+
 # Catches errors
-def validate_candidate(text, pos, token_type, end):
+def validate_candidate(text, pos, token_type, end, bracket_depth=0):
     lexeme = text[pos:end]
+
+    # MATRIX_LIT only applies to inner rows inside an outer [ ... ] list/matrix
+    if token_type == "MATRIX_LIT" and bracket_depth == 0:
+        return ("DELIM_LBRACKET", "[", pos + 1)
 
     # Unterminated multi-line comment (consumes to EOF)
     if text.startswith('"""', pos) and token_type != "MULTI_COMMENT":
@@ -384,31 +508,6 @@ def validate_candidate(text, pos, token_type, end):
             bad_end,
         )
 
-    # Unterminated f-string 
-    if token_type == "IDENTIFIER" and lexeme in ("f", "F") and end < len(text) and text[end] in ('"', "'"):
-        eol = end_of_line(text, pos)
-        return (
-            "LEXICAL_ERROR",
-            f"{text[pos:eol]} -> Unterminated f-string literal",
-            eol,
-        )
-
-    # Triple-quoted f-strings disallowed
-    if token_type == "FSTRING_LIT" and pos + 3 < len(text) and (
-        text[pos] in ("f", "F")
-        and text[pos + 1] in ('"', "'")
-        and text.startswith(text[pos + 1] * 3, pos + 1)
-    ):
-        delimiter = text[pos + 1] * 3
-        closing = text.find(delimiter, pos + 4)
-        bad_end = len(text) if closing == -1 else closing + len(delimiter)
-        bad_lexeme = text[pos:bad_end]
-        return (
-            "LEXICAL_ERROR",
-            f"{bad_lexeme} -> Triple-quoted f-strings are not supported",
-            bad_end,
-        )
-
     # Missing delimiter/space between adjacent word tokens
     if token_type in WORD_TOKENS and end < len(text) and is_word_char(text[end]):
         bad_end = end_of_word(text, end)
@@ -427,7 +526,7 @@ def validate_candidate(text, pos, token_type, end):
     return (token_type, lexeme, end)
 
 
-def tokenize(text):
+def tokenize(text, bracket_depth=0):
     text = text.replace("\r\n", "\n")
     tokens = []
     pos = 0
@@ -435,8 +534,30 @@ def tokenize(text):
     while pos < len(text):
         ch = text[pos]
 
-        # STEP 1
-        # Whole-Operator Chunking
+        # STEP 0A: Multi-line comment """ ... """
+        if text.startswith('"""', pos):
+            end = longest_match(MULTI_COMMENT_ACCEPT, MULTI_COMMENT_TABLE, text, pos)
+            if end > pos:
+                pos = end
+            else:
+                tokens.append((
+                    "LEXICAL_ERROR",
+                    f"{text[pos:]} -> Unterminated multi-line comment (missing closing '\"\"\"')"
+                ))
+                pos = len(text)
+            continue
+
+        # STEP 0B: F-strings f"..." / F'...'
+        if ch in ("f", "F") and pos + 1 < len(text) and text[pos + 1] in ('"', "'"):
+            pos = scan_fstring_tokens(text, pos, tokens)
+            continue
+
+        # STEP 0C: Standard strings "..." / '...'
+        if ch in ('"', "'"):
+            pos = scan_string_tokens(text, pos, tokens)
+            continue
+
+        # STEP 1: Whole-Operator Chunking
         if ch in OPERATOR_CHARS:
             end = pos
             while end < len(text) and text[end] in OPERATOR_CHARS:
@@ -453,48 +574,40 @@ def tokenize(text):
             pos = end
             continue
 
-        # STEP 2
-        # Table-driven DFA matching
+        # STEP 2: Table-driven DFA matching
         best_token, best_end = None, pos
         for token_type, accept, table in MACHINES:
             end = longest_match(accept, table, text, pos)
             if end > best_end:
                 best_token, best_end = token_type, end
 
-        # STEP 3
-        # Unrecognized character or unterminated string/comment
-        if best_token is None:  
-            if text.startswith('"""', pos):
-                tokens.append((
-                    "LEXICAL_ERROR",
-                    f"{text[pos:]} -> Unterminated multi-line comment (missing closing '\"\"\"')"
-                ))
-                pos = len(text)
-            elif ch in ('"', "'"):
-                eol = end_of_line(text, pos)
-                tokens.append((
-                    "LEXICAL_ERROR",
-                    f"{text[pos:eol]} -> Unterminated string literal"
-                ))
-                pos = eol
-            else:
-                tokens.append((
-                    "LEXICAL_ERROR",
-                    f"{ch} -> Unexpected character (not in Calx character set)"
-                ))
-                pos += 1
+        # STEP 3: Unrecognized character
+        if best_token is None:
+            tokens.append((
+                "LEXICAL_ERROR",
+                f"{ch} -> Unexpected character (not in Calx character set)"
+            ))
+            pos += 1
             continue
 
-        # STEP 4
-        # Validate matched token
-        resolved_type, lexeme, next_pos = validate_candidate(text, pos, best_token, best_end)
+        # STEP 4: Validate matched token
+        resolved_type, lexeme, next_pos = validate_candidate(
+            text, pos, best_token, best_end, bracket_depth
+        )
 
+        if resolved_type == "DELIM_LBRACKET":
+            bracket_depth += 1
+        elif resolved_type == "DELIM_RBRACKET" and bracket_depth > 0:
+            bracket_depth -= 1
+
+        # Raw newlines outside strings are ignored as whitespace
         if resolved_type not in ("BLANK", "COMMENT", "MULTI_COMMENT", "NEWLINE"):
             tokens.append((resolved_type, lexeme))
 
         pos = next_pos
 
     return tokens
+
 
 # =============================================================================
 # TERMINAL
