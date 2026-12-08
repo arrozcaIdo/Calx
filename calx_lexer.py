@@ -540,12 +540,16 @@ def scan_fstring_tokens(text, pos, tokens, parser_mode=False):
 
 
 # Catches errors
-def validate_candidate(text, pos, token_type, end, bracket_depth=0):
+def validate_candidate(text, pos, token_type, end, bracket_depth=0, parser_mode=False):
     lexeme = text[pos:end]
 
     # MATRIX_LIT only applies to inner rows inside an outer [ ... ] list/matrix
-    if token_type == "MATRIX_LIT" and bracket_depth == 0:
-        return ("DELIM_LBRACKET", "[", pos + 1)
+    # Preserve composite matrix rows in default lexer mode.
+    # Expose individual tokens in parser mode.
+
+    if token_type == "MATRIX_LIT":
+        if parser_mode or bracket_depth == 0:
+            return ("DELIM_LBRACKET", "[", pos + 1)
 
     # Unterminated multi-line comment (consumes to EOF)
     if text.startswith('"""', pos) and token_type != "MULTI_COMMENT":
@@ -701,7 +705,7 @@ def tokenize(text, bracket_depth=0, parser_mode=False):
 
         # STEP 4: Validate matched token
         resolved_type, lexeme, next_pos = validate_candidate(
-            text, pos, best_token, best_end, bracket_depth
+            text, pos, best_token, best_end, bracket_depth, parser_mode=parser_mode
         )
 
         if resolved_type == "DELIM_LBRACKET":

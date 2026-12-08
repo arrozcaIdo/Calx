@@ -118,7 +118,11 @@ for name, source in test_cases.items():
     print("Source:", repr(source))
     print("=" * 60)
 
-    original = tokenize(source)
+    original = [
+    (token.type, token.lexeme)
+    for token in tokenize(source, parser_mode=True)
+    ]
+    
     prepared = prepare_tokens(source)
 
     for token in prepared:
