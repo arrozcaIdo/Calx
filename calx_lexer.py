@@ -323,36 +323,71 @@ def duration_candidate_end(text, pos):
     return cursor
 
 
-def scan_string_tokens(text, pos, tokens):
+def emit_token(tokens, token_type, lexeme, text, start, parser_mode=False):
+    """
+    Emit a token using either the original lexical format
+    or the position-aware parser format.
+    """
+    if parser_mode:
+        from syntax_analyzer.token_model import Token
+
+        line = text.count("\n", 0, start) + 1
+        column = start - text.rfind("\n", 0, start)
+
+        tokens.append(Token(token_type, lexeme, line, column))
+    else:
+        tokens.append((token_type, lexeme))
+
+
+
+def scan_string_tokens(text, pos, tokens, parser_mode=False):
     quote = text[pos]
-    tokens.append(("STRING_DEL", quote))
+
+    emit_token(tokens, "STRING_DEL", quote, text, pos, parser_mode)
+
     pos += 1
     buf = []
+    buf_start = pos
 
     while pos < len(text) and text[pos] not in ("\n", "\r"):
         ch = text[pos]
+
         if ch == quote:
             if buf:
-                tokens.append(("STRING_LIT", "".join(buf)))
-            tokens.append(("STRING_DEL", quote))
+                emit_token(
+                    tokens, "STRING_LIT", "".join(buf),
+                    text, buf_start, parser_mode
+                )
+
+            emit_token(
+                tokens, "STRING_DEL", quote,
+                text, pos, parser_mode
+            )
+
             return pos + 1
 
         if ch == "\\" and pos + 1 < len(text) and text[pos + 1] not in ("\n", "\r"):
             esc = text[pos + 1]
-            if esc == "n":
+
+            if esc in ("n", "t"):
                 if buf:
-                    tokens.append(("STRING_LIT", "".join(buf)))
+                    emit_token(
+                        tokens, "STRING_LIT", "".join(buf),
+                        text, buf_start, parser_mode
+                    )
                     buf = []
-                tokens.append(("NEWLINE", "\\n"))
+
+                escape_type = "NEWLINE" if esc == "n" else "TAB"
+
+                emit_token(
+                    tokens, escape_type, "\\" + esc,
+                    text, pos, parser_mode
+                )
+
                 pos += 2
+                buf_start = pos
                 continue
-            elif esc == "t":
-                if buf:
-                    tokens.append(("STRING_LIT", "".join(buf)))
-                    buf = []
-                tokens.append(("TAB", "\\t"))
-                pos += 2
-                continue
+
             else:
                 buf.append("\\" + esc)
                 pos += 2
@@ -362,46 +397,68 @@ def scan_string_tokens(text, pos, tokens):
         pos += 1
 
     if buf:
-        tokens.append(("STRING_LIT", "".join(buf)))
+        emit_token(
+            tokens, "STRING_LIT", "".join(buf),
+            text, buf_start, parser_mode
+        )
+
     return pos
 
 
-def scan_fstring_tokens(text, pos, tokens):
-    """
-    Tokenizes an f-string starting at pos (e.g., f"..." or F'...').
-    Emits FSTRING_START, FSTRING_MID, nested expression tokens inside { ... },
-    NEWLINE / TAB for \\n / \\t inside string parts, and FSTRING_END.
-    """
+
+
+def scan_fstring_tokens(text, pos, tokens, parser_mode=False):
     prefix = text[pos]
     quote = text[pos + 1]
-    tokens.append(("FSTRING_START", prefix + quote))
+
+    emit_token(
+        tokens, "FSTRING_START", prefix + quote,
+        text, pos, parser_mode
+    )
+
     pos += 2
     buf = []
+    buf_start = pos
 
     while pos < len(text) and text[pos] not in ("\n", "\r"):
         ch = text[pos]
+
         if ch == quote:
             if buf:
-                tokens.append(("FSTRING_MID", "".join(buf)))
-            tokens.append(("FSTRING_END", quote))
+                emit_token(
+                    tokens, "FSTRING_MID", "".join(buf),
+                    text, buf_start, parser_mode
+                )
+
+            emit_token(
+                tokens, "FSTRING_END", quote,
+                text, pos, parser_mode
+            )
+
             return pos + 1
 
         if ch == "\\" and pos + 1 < len(text) and text[pos + 1] not in ("\n", "\r"):
             esc = text[pos + 1]
-            if esc == "n":
+
+            if esc in ("n", "t"):
                 if buf:
-                    tokens.append(("FSTRING_MID", "".join(buf)))
+                    emit_token(
+                        tokens, "FSTRING_MID", "".join(buf),
+                        text, buf_start, parser_mode
+                    )
                     buf = []
-                tokens.append(("NEWLINE", "\\n"))
+
+                escape_type = "NEWLINE" if esc == "n" else "TAB"
+
+                emit_token(
+                    tokens, escape_type, "\\" + esc,
+                    text, pos, parser_mode
+                )
+
                 pos += 2
+                buf_start = pos
                 continue
-            elif esc == "t":
-                if buf:
-                    tokens.append(("FSTRING_MID", "".join(buf)))
-                    buf = []
-                tokens.append(("TAB", "\\t"))
-                pos += 2
-                continue
+
             else:
                 buf.append("\\" + esc)
                 pos += 2
@@ -409,37 +466,76 @@ def scan_fstring_tokens(text, pos, tokens):
 
         if ch == "{":
             if buf:
-                tokens.append(("FSTRING_MID", "".join(buf)))
+                emit_token(
+                    tokens, "FSTRING_MID", "".join(buf),
+                    text, buf_start, parser_mode
+                )
                 buf = []
-            tokens.append(("DELIM_LBRACE", "{"))
-            pos += 1
 
-            # Extract balanced expression inside { ... } and tokenize normally
+            emit_token(
+                tokens, "DELIM_LBRACE", "{",
+                text, pos, parser_mode
+            )
+
+            pos += 1
             expr_start = pos
             depth = 1
+
             while pos < len(text) and text[pos] not in ("\n", "\r") and depth > 0:
                 if text[pos] == "{":
                     depth += 1
+
                 elif text[pos] == "}":
                     depth -= 1
+
                     if depth == 0:
                         break
+
                 pos += 1
 
             inner_expr = text[expr_start:pos]
+
             if inner_expr:
-                tokens.extend(tokenize(inner_expr, bracket_depth=0))
+                inner_tokens = tokenize(
+                    inner_expr,
+                    bracket_depth=0,
+                    parser_mode=parser_mode
+                )
+
+                if parser_mode:
+                    base_line = text.count("\n", 0, expr_start) + 1
+                    base_column = expr_start - text.rfind(
+                        "\n", 0, expr_start
+                    )
+
+                    for token in inner_tokens:
+                        if token.line == 1:
+                            token.column += base_column - 1
+
+                        token.line += base_line - 1
+
+                tokens.extend(inner_tokens)
 
             if pos < len(text) and text[pos] == "}":
-                tokens.append(("DELIM_RBRACE", "}"))
+                emit_token(
+                    tokens, "DELIM_RBRACE", "}",
+                    text, pos, parser_mode
+                )
+
                 pos += 1
+
+            buf_start = pos
             continue
 
         buf.append(ch)
         pos += 1
 
     if buf:
-        tokens.append(("FSTRING_MID", "".join(buf)))
+        emit_token(
+            tokens, "FSTRING_MID", "".join(buf),
+            text, buf_start, parser_mode
+        )
+
     return pos
 
 
@@ -520,7 +616,7 @@ def validate_candidate(text, pos, token_type, end, bracket_depth=0):
     return (token_type, lexeme, end)
 
 
-def tokenize(text, bracket_depth=0):
+def tokenize(text, bracket_depth=0, parser_mode=False):
     text = text.replace("\r\n", "\n")
     tokens = []
     pos = 0
@@ -534,21 +630,25 @@ def tokenize(text, bracket_depth=0):
             if end > pos:
                 pos = end
             else:
-                tokens.append((
+                emit_token(
+                    tokens,
                     "LEXICAL_ERROR",
-                    f"{text[pos:]} -> Unterminated multi-line comment (missing closing '\"\"\"')"
-                ))
+                    f"{text[pos:]} -> Unterminated multi-line comment (missing closing '\"\"\"')",
+                    text,
+                    pos,
+                    parser_mode
+                )
                 pos = len(text)
             continue
 
         # STEP 0B: F-strings f"..." / F'...'
         if ch in ("f", "F") and pos + 1 < len(text) and text[pos + 1] in ('"', "'"):
-            pos = scan_fstring_tokens(text, pos, tokens)
+            pos = scan_fstring_tokens(text, pos, tokens, parser_mode)
             continue
 
         # STEP 0C: Standard strings "..." / '...'
         if ch in ('"', "'"):
-            pos = scan_string_tokens(text, pos, tokens)
+            pos = scan_string_tokens(text, pos, tokens, parser_mode)
             continue
 
         # STEP 1: Whole-Operator Chunking
@@ -559,12 +659,23 @@ def tokenize(text, bracket_depth=0):
             op_chunk = text[pos:end]
 
             if op_chunk in VALID_OPERATORS:
-                tokens.append((VALID_OPERATORS[op_chunk], op_chunk))
+                emit_token(
+                    tokens,
+                    VALID_OPERATORS[op_chunk],
+                    op_chunk,
+                    text,
+                    pos,
+                    parser_mode
+                )
             else:
-                tokens.append((
+                emit_token(
+                    tokens,
                     "LEXICAL_ERROR",
-                    f"{op_chunk} -> Invalid operator (not a recognized symbol)"
-                ))
+                    f"{op_chunk} -> Invalid operator (not a recognized symbol)",
+                    text,
+                    pos,
+                    parser_mode
+                )
             pos = end
             continue
 
@@ -577,10 +688,14 @@ def tokenize(text, bracket_depth=0):
 
         # STEP 3: Unrecognized character
         if best_token is None:
-            tokens.append((
+            emit_token(
+                tokens,
                 "LEXICAL_ERROR",
-                f"{ch} -> Unexpected character (not in Calx character set)"
-            ))
+                f"{ch} -> Unexpected character (not in Calx character set)",
+                text,
+                pos,
+                parser_mode
+            )
             pos += 1
             continue
 
@@ -596,8 +711,15 @@ def tokenize(text, bracket_depth=0):
 
         # Raw newlines outside strings are ignored as whitespace
         if resolved_type not in ("BLANK", "COMMENT", "MULTI_COMMENT", "NEWLINE"):
-            tokens.append((resolved_type, lexeme))
-
+            if resolved_type not in ("BLANK", "COMMENT", "MULTI_COMMENT", "NEWLINE"):
+                emit_token(
+                    tokens,
+                    resolved_type,
+                    lexeme,
+                    text,
+                    pos,
+                    parser_mode
+                )
         pos = next_pos
 
     return tokens
