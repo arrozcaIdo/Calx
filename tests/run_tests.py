@@ -16,6 +16,8 @@ TEST_SUITES = {
     "test_parsing_table": 21,
     "test_calx_parser": 28,
     "test_expressions": 90,
+    "test_parse_tree": 25,
+    "test_expression_structure": 16,
 }
 
 passed = 0

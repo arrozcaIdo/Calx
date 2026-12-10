@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from syntax_analyzer.token_model import Token
+from syntax_analyzer.parse_tree import ParseNode
 
 from syntax_analyzer.token_preparation import (
     prepare_tokens
@@ -66,7 +67,7 @@ class ParseResult:
     consumed: int
     error: Optional[ParseError] = None
     trace: list = field(default_factory=list)
-
+    tree: Optional[ParseNode] = None
 
 # ==================================================
 # PREDICTIVE PDA
@@ -171,6 +172,13 @@ class CalxParser:
             END_MARKER,
             self.grammar.start_symbol
         ]
+        
+        root = ParseNode(self.grammar.start_symbol)
+
+        node_stack = [
+            None,
+            root
+        ]
 
         position = 0
         step = 0
@@ -222,6 +230,8 @@ class CalxParser:
 
             top = stack[-1]
 
+            current_node = node_stack[-1]
+
             lookahead = terminals[position]
 
 
@@ -236,13 +246,15 @@ class CalxParser:
                     record("ACCEPT")
 
                     stack.pop()
+                    node_stack.pop()
 
                     position += 1
 
                     return ParseResult(
                         accepted=True,
                         consumed=position,
-                        trace=history
+                        trace=history,
+                        tree=root
                     )
 
                 return reject(
@@ -287,9 +299,9 @@ class CalxParser:
                     )
 
                     stack.pop()
+                    node_stack.pop()
 
                     continue
-
 
                 # Normal production expansion.
 
@@ -299,9 +311,21 @@ class CalxParser:
                 )
 
                 stack.pop()
+                node_stack.pop()
+
+                children = [
+                    ParseNode(symbol)
+                    for symbol in production
+                ]
+
+                current_node.children.extend(children)
 
                 stack.extend(
                     reversed(production)
+                )
+
+                node_stack.extend(
+                    reversed(children)
                 )
 
                 continue
@@ -314,8 +338,11 @@ class CalxParser:
             if top == lookahead:
 
                 record("MATCH")
+                
+                current_node.token = tokens[position]
 
                 stack.pop()
+                node_stack.pop()
 
                 position += 1
 
