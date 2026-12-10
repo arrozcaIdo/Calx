@@ -15,6 +15,7 @@ TEST_SUITES = {
     "test_grammar_analysis": 23,
     "test_parsing_table": 21,
     "test_calx_parser": 28,
+    "test_expressions": 90,
 }
 
 passed = 0
