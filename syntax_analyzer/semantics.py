@@ -274,6 +274,41 @@ class SemanticAnalyzer:
             return CalxType("Float", dim=dim)
         return CalxType(base)
 
+    def _infer_init_unit_dim(self, init_node):
+        """Infer combined physical dimension from compound units like 'kJ / Kelvin'."""
+        toks = [t.lexeme for t in init_node.tokens()]
+        unit_indices = [i for i, lex in enumerate(toks) if lex in UNIT_DIMENSIONS]
+        if not unit_indices:
+            return None, None
+
+        i = unit_indices[0]
+        dim = DIM_VECTORS[UNIT_DIMENSIONS[toks[i]]]
+        parts = [toks[i]]
+        i += 1
+
+        if i + 1 < len(toks) and toks[i] == "^" and toks[i + 1].lstrip("-").isdigit():
+            exp = int(toks[i + 1])
+            dim = dim_pow(dim, exp)
+            parts.append(f"^{exp}")
+            i += 2
+
+        while i + 1 < len(toks) and toks[i] in ("*", "/") and toks[i + 1] in UNIT_DIMENSIONS:
+            op = toks[i]
+            rhs_unit = toks[i + 1]
+            rhs_dim = DIM_VECTORS[UNIT_DIMENSIONS[rhs_unit]]
+            parts.append(f" {op} {rhs_unit}")
+            i += 2
+
+            if i + 1 < len(toks) and toks[i] == "^" and toks[i + 1].lstrip("-").isdigit():
+                exp = int(toks[i + 1])
+                rhs_dim = dim_pow(rhs_dim, exp)
+                parts.append(f"^{exp}")
+                i += 2
+
+            dim = dim_add(dim, rhs_dim) if op == "*" else dim_sub(dim, rhs_dim)
+
+        return dim, "".join(parts)
+
     def analyze_tree(self, tree):
         """
         Run semantic checks across a parsed Calx ParseNode tree.
@@ -337,20 +372,17 @@ class SemanticAnalyzer:
 
                 # Check unit compatibility if a quantity literal is directly assigned
                 if calx_type.base == "Float" and calx_type.dim != DIM_VECTORS["Dimensionless"]:
-                    unit_node = init_node.find("unit")
-                    if unit_node and unit_node.tokens():
-                        unit_lex = unit_node.tokens()[0].lexeme
-                        if unit_lex in UNIT_DIMENSIONS:
-                            val_dim = DIM_VECTORS[UNIT_DIMENSIONS[unit_lex]]
-                            try:
-                                self.check_assignment(
-                                    calx_type,
-                                    CalxType("Float", dim=val_dim),
-                                    got_unit=unit_lex,
-                                )
-                            except SemanticError as e:
-                                errors.append((type(e).__name__, str(e), line))
-                                checks.append(("DIMENSION", first_id, False, str(e)))
+                    val_dim, unit_lex = self._infer_init_unit_dim(init_node)
+                    if val_dim is not None:
+                        try:
+                            self.check_assignment(
+                                calx_type,
+                                CalxType("Float", dim=val_dim),
+                                got_unit=unit_lex,
+                            )
+                        except SemanticError as e:
+                            errors.append((type(e).__name__, str(e), line))
+                            checks.append(("DIMENSION", first_id, False, str(e)))
 
             for name in id_names:
                 try:

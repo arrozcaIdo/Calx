@@ -177,5 +177,39 @@
     </div>
   </div>
 
+  <script>
+  const editor = document.querySelector('textarea[name="code"]');
+  if (editor) {
+    editor.addEventListener("keydown", function (e) {
+      if (e.key !== "Tab") return;
+      e.preventDefault();
+
+      const start = this.selectionStart;
+      const end = this.selectionEnd;
+
+      if (e.shiftKey) {
+        // Unindent: remove up to 4 leading spaces on the current line
+        const lineStart = this.value.lastIndexOf("\n", start - 1) + 1;
+        const linePrefix = this.value.slice(lineStart, lineStart + 4);
+        const spaces = linePrefix.match(/^ {1,4}/);
+        if (spaces) {
+          const removeCount = spaces[0].length;
+          this.value =
+            this.value.slice(0, lineStart) +
+            this.value.slice(lineStart + removeCount);
+          this.selectionStart = Math.max(lineStart, start - removeCount);
+          this.selectionEnd = Math.max(lineStart, end - removeCount);
+        }
+      } else {
+        // Indent: insert 4 spaces at the cursor
+        const indent = "    ";
+        this.value =
+          this.value.slice(0, start) + indent + this.value.slice(end);
+        this.selectionStart = this.selectionEnd = start + indent.length;
+      }
+    });
+  }
+</script>
+
 </body>
 </html>

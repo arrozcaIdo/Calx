@@ -31,7 +31,8 @@ STATEMENT_RULES = {
     "simple_stmt": [
         ("identifier_stmt",),
         ("output_stmt",),
-        ("run_stmt",)
+        ("run_stmt",),
+        ("return_stmt",),
     ],
 
     "identifier_stmt": [
@@ -100,6 +101,7 @@ SHARED_RULES = {
         ("ID", "(", ")"),
         ("ID", "(", "expr_list", ")"),
         ("number",),
+        ("unit",),
         ("number", "unit"),
         ("list_literal",),
         ("list_literal", "unit"),

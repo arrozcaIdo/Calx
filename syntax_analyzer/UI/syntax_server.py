@@ -38,37 +38,6 @@ def action_badge_class(action: str) -> str:
     return "bg-slate-900/90 text-slate-300 border border-calx-border"
 
 
-def render_tree_html(node) -> str:
-    if node.token is not None:
-        lex = html.escape(repr(node.token.lexeme))
-        sym = html.escape(node.symbol)
-        pos = f"L{node.token.line}:C{node.token.column}"
-        return (
-            f'<div class="py-0.5 flex items-baseline gap-2">'
-            f'<span class="text-sky-300 font-semibold">{sym}</span>'
-            f'<span class="text-yellow-300">{lex}</span>'
-            f'<span class="text-[10px] text-slate-500">{pos}</span>'
-            f"</div>"
-        )
-
-    children_html = "".join(render_tree_html(child) for child in node.children)
-    sym = html.escape(node.symbol)
-    if not children_html:
-        return (
-            f'<div class="py-0.5 flex items-baseline gap-2">'
-            f'<span class="text-purple-300">{sym}</span>'
-            f'<span class="text-slate-500 text-[11px]">ε</span>'
-            f"</div>"
-        )
-
-    return (
-        f'<div class="py-0.5">'
-        f'<div class="text-slate-200 font-semibold">{sym}</div>'
-        f'<div class="tree-branch">{children_html}</div>'
-        f"</div>"
-    )
-
-
 def render_summary_html(tree) -> str:
     lines = summarize(tree)
     stmt_items = "".join(
@@ -273,11 +242,11 @@ def build_output_html(code: str, include_trace: bool = False) -> tuple[str, str,
             status_badge = '<span class="px-2 py-0.5 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-700/70 text-[10px] font-semibold">ACCEPTED</span>'
             banner_html = """
             <div class="rounded-lg border border-emerald-700/60 bg-emerald-950/40 px-3.5 py-2.5 flex items-center justify-between text-xs">
-              <span class="text-emerald-300 font-semibold">Syntax &amp; Semantics Accepted — No </span>
+              <span class="text-emerald-300 font-semibold">Syntax &amp; Semantics Accepted — No Errors</span>
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             </div>
             """
-            tree_checked, sem_checked = "checked", ""
+            summary_checked, sem_checked = "checked", ""
         else:
             status_badge = '<span class="px-2 py-0.5 rounded bg-amber-950/90 text-amber-300 border border-amber-700/70 text-[10px] font-semibold">SEMANTIC ERROR</span>'
             banner_html = f"""
@@ -286,9 +255,8 @@ def build_output_html(code: str, include_trace: bool = False) -> tuple[str, str,
               <span class="w-2 h-2 rounded-full bg-rose-400"></span>
             </div>
             """
-            tree_checked, sem_checked = "", "checked"
+            summary_checked, sem_checked = "", "checked"
 
-        tree_html = render_tree_html(result.tree)
         summary_html = render_summary_html(result.tree)
         semantics_html = render_semantics_html(sem_report)
 
@@ -308,22 +276,17 @@ def build_output_html(code: str, include_trace: bool = False) -> tuple[str, str,
         <div class="space-y-3">
           {banner_html}
 
-          <input type="radio" name="output-tab" id="tab-tree" class="tab-radio" {tree_checked}>
-          <input type="radio" name="output-tab" id="tab-summary" class="tab-radio">
+          <input type="radio" name="output-tab" id="tab-summary" class="tab-radio" {summary_checked}>
           <input type="radio" name="output-tab" id="tab-semantics" class="tab-radio" {sem_checked}>
           {trace_radio}
 
           <div class="tab-bar flex items-center gap-2 text-[11px] select-none flex-wrap">
-            <label for="tab-tree" class="px-3 py-1.5 rounded-lg bg-slate-900/90 text-slate-300 border border-calx-border cursor-pointer transition">Parse Tree</label>
             <label for="tab-summary" class="px-3 py-1.5 rounded-lg bg-slate-900/90 text-slate-300 border border-calx-border cursor-pointer transition">Statements &amp; Blocks</label>
             <label for="tab-semantics" class="px-3 py-1.5 rounded-lg bg-slate-900/90 text-slate-300 border border-calx-border cursor-pointer transition">Semantics</label>
             {trace_label}
           </div>
 
           <div class="tab-content">
-            <div id="panel-tree" class="tab-panel rounded-lg border border-calx-border bg-calx-bg/80 p-3.5 text-xs overflow-x-auto shadow-inner">
-              {tree_html}
-            </div>
             <div id="panel-summary" class="tab-panel">
               {summary_html}
             </div>

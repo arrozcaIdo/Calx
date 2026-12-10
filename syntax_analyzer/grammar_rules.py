@@ -35,7 +35,8 @@ PROGRAM_RULES = {
         ("assignment_stmt",),
         ("input_stmt",),
         ("output_stmt",),
-        ("run_stmt",)
+        ("run_stmt",),
+        ("return_stmt",),
     ],
 
     "compound_stmt": [
@@ -43,7 +44,8 @@ PROGRAM_RULES = {
         ("for_stmt",),
         ("reaction_block",),
         ("theory_block",),
-        ("task_block",)
+        ("task_block",),
+        ("func_def",),
     ],
 
     "suite": [
@@ -55,6 +57,8 @@ PROGRAM_RULES = {
         ("NEWLINE", "INDENT",
          "statement_list", "DEDENT")
     ]
+
+    
 }
 
 # ==================================================
@@ -499,6 +503,7 @@ LITERAL_RULES = {
         ("number",),
         ("quantity",),
         ("STR_LIT",),
+        ("unit",),
         ("FSTR_LIT",),
         ("list_literal",),
         ("unit_list_literal",),
@@ -548,6 +553,25 @@ LITERAL_RULES = {
 }
 
 # ==================================================
+# 11. FUNCTION DEFINITIONS AND RETURNS
+# ==================================================
+
+FUNCTION_RULES = {
+
+    "func_def": [
+        ("def", "ID", "(", ")", ":", "block"),
+        ("def", "ID", "(", "param_list", ")", ":", "block"),
+        ("def", "ID", "(", ")", "->", "type_spec", ":", "block"),
+        ("def", "ID", "(", "param_list", ")", "->", "type_spec", ":", "block"),
+    ],
+
+    "return_stmt": [
+        ("return",),
+        ("return", "expression"),
+    ]
+}
+
+# ==================================================
 # COMPLETE ORIGINAL GRAMMAR
 # ==================================================
 
@@ -571,7 +595,10 @@ GRAMMAR_SECTIONS = {
 
     "Expressions": EXPRESSION_RULES,
 
-    "Literals, Lists, and Calls": LITERAL_RULES
+    "Literals, Lists, and Calls": LITERAL_RULES,
+
+    "Function Definitions and Returns": FUNCTION_RULES
+
 }
 
 
