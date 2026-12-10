@@ -1,4 +1,7 @@
-from registry import resolve_compound
+try:
+    from syntax_analyzer.registry import resolve_compound
+except ImportError:
+    from registry import resolve_compound
 
 
 class SemanticError(Exception):
@@ -44,6 +47,21 @@ UNIT_DIMENSIONS = {
     "GB": "Data", "MB": "Data",
 }
 
+DIM_NAMES = {vec: name for name, vec in DIM_VECTORS.items()}
+
+DIM_UNITS = {}
+for _unit, _dim_name in UNIT_DIMENSIONS.items():
+    DIM_UNITS.setdefault(_dim_name, []).append(_unit)
+
+
+def describe_dim(dim_vec, unit_lexeme=None):
+    name = DIM_NAMES.get(dim_vec, str(dim_vec))
+    if unit_lexeme:
+        return f"{name} ('{unit_lexeme}')"
+    units = DIM_UNITS.get(name, [])
+    if units:
+        return f"{name} (units: {', '.join(units)})"
+    return name
 
 def dim_add(v1, v2):
     return tuple(a + b for a, b in zip(v1, v2))
@@ -78,14 +96,16 @@ class SemanticAnalyzer:
             raise SemanticError(f"Undeclared identifier '{name}'.")
         return self.symbols[name]
 
-    def check_assignment(self, target_type, value_type):
+    def check_assignment(self, target_type, value_type, got_unit=None):
         if target_type.base != value_type.base:
             raise SemanticError(
                 f"Type mismatch: cannot assign '{value_type.base}' to '{target_type.base}'."
             )
         if target_type.dim != value_type.dim:
+            expected_str = describe_dim(target_type.dim)
+            got_str = describe_dim(value_type.dim, got_unit)
             raise DimensionalError(
-                f"Dimensional mismatch in assignment: expected {target_type.dim}, got {value_type.dim}."
+                f"Dimensional mismatch in assignment: expected {expected_str}, got {got_str}."
             )
 
     def check_binary_op(self, op, left, right, right_literal_val=None):
@@ -231,3 +251,149 @@ class SemanticAnalyzer:
         if not num_part or not num_part.replace(".", "", 1).isdigit():
             raise DimensionalError("task 'memory' directive requires a valid numeric value before MB/GB.")
         return True
+
+    # ==================================================
+    # PARSE TREE SEMANTIC ANALYSIS
+    # ==================================================
+
+    def _type_from_node(self, type_node):
+        """Convert a parsed type_spec node into a CalxType."""
+        toks = [t.lexeme for t in type_node.tokens()]
+        if not toks:
+            return CalxType("Unknown")
+        base = toks[0]
+        if base == "Float" and "[" in toks:
+            dim_tokens = toks[toks.index("[") + 1 : toks.index("]")]
+            dim = DIM_VECTORS.get(dim_tokens[0], DIM_VECTORS["Dimensionless"])
+            i = 1
+            while i + 1 < len(dim_tokens):
+                op, rhs_name = dim_tokens[i], dim_tokens[i + 1]
+                rhs_dim = DIM_VECTORS.get(rhs_name, DIM_VECTORS["Dimensionless"])
+                dim = dim_add(dim, rhs_dim) if op == "*" else dim_sub(dim, rhs_dim)
+                i += 2
+            return CalxType("Float", dim=dim)
+        return CalxType(base)
+
+    def analyze_tree(self, tree):
+        """
+        Run semantic checks across a parsed Calx ParseNode tree.
+        Returns a structured report dict for CLI or UI display.
+        """
+        try:
+            from syntax_analyzer.domain_blocks import (
+                read_reaction,
+                read_task,
+                read_theory,
+                string_value,
+            )
+        except ImportError:
+            from domain_blocks import (
+                read_reaction,
+                read_task,
+                read_theory,
+                string_value,
+            )
+
+        errors = []
+        checks = []
+
+        # 1. Validate declarations and compound() calls
+        for stmt in tree.find_all("identifier_stmt"):
+            decl = stmt.find("declaration_rest")
+            if decl is None:
+                continue
+
+            line = stmt.tokens()[0].line if stmt.tokens() else None
+            first_id = stmt.children[0].token.lexeme
+            type_node = decl.find("type_spec")
+            calx_type = self._type_from_node(type_node) if type_node else CalxType("Unknown")
+
+            # Collect all identifiers on the left (e.g., x, y, z: Float[Length])
+            id_names = [first_id]
+            id_list = decl.find("id_list")
+            if id_list:
+                id_names.extend(t.lexeme for t in id_list.tokens() if t.type == "IDENTIFIER")
+
+            # Check if initialized with compound("...")
+            resolved_mol = None
+            init_node = decl.find("initializer")
+            if init_node:
+                call_node = init_node.find("call")
+                if call_node and call_node.tokens() and call_node.tokens()[0].lexeme == "compound":
+                    str_node = call_node.find("ordinary_string")
+                    if str_node:
+                        comp_name = string_value(str_node)
+                        try:
+                            resolved_mol = resolve_compound(comp_name)
+                            checks.append((
+                                "COMPOUND",
+                                first_id,
+                                True,
+                                f"{comp_name} -> {resolved_mol.formula} ({resolved_mol.molecular_weight} g/mol)",
+                            ))
+                        except ValueError as e:
+                            errors.append(("SemanticError", str(e), line))
+                            checks.append(("COMPOUND", first_id, False, str(e)))
+
+                # Check unit compatibility if a quantity literal is directly assigned
+                if calx_type.base == "Float" and calx_type.dim != DIM_VECTORS["Dimensionless"]:
+                    unit_node = init_node.find("unit")
+                    if unit_node and unit_node.tokens():
+                        unit_lex = unit_node.tokens()[0].lexeme
+                        if unit_lex in UNIT_DIMENSIONS:
+                            val_dim = DIM_VECTORS[UNIT_DIMENSIONS[unit_lex]]
+                            try:
+                                self.check_assignment(
+                                    calx_type,
+                                    CalxType("Float", dim=val_dim),
+                                    got_unit=unit_lex,
+                                )
+                            except SemanticError as e:
+                                errors.append((type(e).__name__, str(e), line))
+                                checks.append(("DIMENSION", first_id, False, str(e)))
+
+            for name in id_names:
+                try:
+                    self.declare(name, calx_type, resolved_mol)
+                except SemanticError as e:
+                    errors.append((type(e).__name__, str(e), line))
+
+        # 2. Validate reaction blocks
+        for node in tree.find_all("reaction_block"):
+            line = node.tokens()[0].line if node.tokens() else None
+            data = read_reaction(node)
+            try:
+                self.validate_reaction(data["reactants"], data["products"])
+                checks.append(("REACTION", data["name"], True, "Mass & charge conserved"))
+            except (StoichiometricError, ValueError) as e:
+                errors.append((type(e).__name__, str(e), line))
+                checks.append(("REACTION", data["name"], False, str(e)))
+
+        # 3. Validate theory blocks
+        for node in tree.find_all("theory_block"):
+            line = node.tokens()[0].line if node.tokens() else None
+            data = read_theory(node)
+            try:
+                self.validate_theory(data["directives"])
+                checks.append(("THEORY", data["name"], True, "Required directives valid"))
+            except SemanticError as e:
+                errors.append((type(e).__name__, str(e), line))
+                checks.append(("THEORY", data["name"], False, str(e)))
+
+        # 4. Validate task blocks
+        for node in tree.find_all("task_block"):
+            line = node.tokens()[0].line if node.tokens() else None
+            data = read_task(node)
+            try:
+                self.validate_task(data["directives"])
+                checks.append(("TASK", data["name"], True, "Hardware & memory specs valid"))
+            except SemanticError as e:
+                errors.append((type(e).__name__, str(e), line))
+                checks.append(("TASK", data["name"], False, str(e)))
+
+        return {
+            "ok": len(errors) == 0,
+            "errors": errors,
+            "checks": checks,
+            "symbols": self.symbols,
+        }
