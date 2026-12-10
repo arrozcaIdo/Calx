@@ -18,6 +18,7 @@ TEST_SUITES = {
     "test_expressions": 90,
     "test_parse_tree": 25,
     "test_expression_structure": 16,
+    "test_diagnostics": 30,
 }
 
 passed = 0

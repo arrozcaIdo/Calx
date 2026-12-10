@@ -11,6 +11,12 @@ from typing import Optional
 from syntax_analyzer.token_model import Token
 from syntax_analyzer.parse_tree import ParseNode
 
+from syntax_analyzer.diagnostics import (
+    SyntaxDiagnostic,
+    build_diagnostic,
+    format_diagnostic
+)
+
 from syntax_analyzer.token_preparation import (
     prepare_tokens
 )
@@ -68,6 +74,8 @@ class ParseResult:
     error: Optional[ParseError] = None
     trace: list = field(default_factory=list)
     tree: Optional[ParseNode] = None
+    diagnostic: Optional[SyntaxDiagnostic] = None
+
 
 # ==================================================
 # PREDICTIVE PDA
@@ -104,12 +112,25 @@ class CalxParser:
 
     def parse_source(self, source, trace=False):
         """
-        Prepare source tokens and execute the PDA.
+        Prepare source tokens, execute the PDA,
+        and generate syntax diagnostics.
         """
 
         tokens = prepare_tokens(source)
 
-        return self.parse(tokens, trace=trace)
+        result = self.parse(
+            tokens,
+            trace=trace
+        )
+
+        if result.error is not None:
+
+            result.diagnostic = build_diagnostic(
+                result.error,
+                source
+            )
+
+        return result
 
 
     # ==============================================
@@ -172,7 +193,7 @@ class CalxParser:
             END_MARKER,
             self.grammar.start_symbol
         ]
-        
+
         root = ParseNode(self.grammar.start_symbol)
 
         node_stack = [
@@ -338,7 +359,7 @@ class CalxParser:
             if top == lookahead:
 
                 record("MATCH")
-                
+
                 current_node.token = tokens[position]
 
                 stack.pop()
@@ -395,26 +416,22 @@ def display_parse_result(result, detailed=False):
 
     if result.error:
 
-        error = result.error
+        diagnostic = result.diagnostic
 
-        print("Error:", error.message)
+        if diagnostic is None:
 
-        if error.token:
-
-            print(
-                "Location:",
-                f"Line {error.token.line}, "
-                f"Column {error.token.column}"
+            diagnostic = build_diagnostic(
+                result.error
             )
 
-            print("Lexeme:", repr(error.token.lexeme))
+        print("-" * 65)
 
-        if error.expected:
-
-            print(
-                "Expected:",
-                ", ".join(error.expected)
+        print(
+            format_diagnostic(
+                diagnostic,
+                debug=detailed
             )
+        )
 
     if detailed and result.trace:
 
