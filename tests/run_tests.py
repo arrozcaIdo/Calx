@@ -13,6 +13,7 @@ TEST_SUITES = {
     "test_grammar_alignment": 30,
     "test_string_alignment": 20,
     "test_complete_grammar": 58,
+    "test_grammar_analysis": 23,
 }
 
 passed = 0
