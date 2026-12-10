@@ -14,6 +14,7 @@ TEST_SUITES = {
     "test_string_alignment": 20,
     "test_grammar_analysis": 23,
     "test_parsing_table": 21,
+    "test_calx_parser": 28,
 }
 
 passed = 0
