@@ -9,10 +9,16 @@ TEST_SUITES = {
     "test_terminals": 9,
     "test_grammar": 10,
     "test_grammar_rules": 11,
-    "test_complete_grammar": 48,
+    "test_complete_grammar": 58,
     "test_grammar_alignment": 30,
     "test_string_alignment": 20,
-    "test_complete_grammar": 58,
+    "test_grammar_analysis": 23,
+    "test_parsing_table": 21,
+    "test_calx_parser": 28,
+    "test_expressions": 90,
+    "test_parse_tree": 25,
+    "test_expression_structure": 16,
+    "test_diagnostics": 30,
 }
 
 passed = 0
