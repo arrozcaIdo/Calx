@@ -5,15 +5,15 @@ production selection, and LL(1) conflict detection.
 
 import unittest
 
-from syntax_analyzer.grammar import Grammar, EPSILON
+from syntax_analyzer.grammar.grammar import Grammar, EPSILON
 
-from syntax_analyzer.grammar_analysis import (
+from syntax_analyzer.grammar.grammar_analysis import (
     END_MARKER,
     compute_first_sets,
     compute_follow_sets
 )
 
-from syntax_analyzer.parsing_table import (
+from syntax_analyzer.grammar.parsing_table import (
     compute_select_set,
     build_parsing_table,
     find_table_conflicts,
@@ -23,7 +23,7 @@ from syntax_analyzer.parsing_table import (
     get_expected_terminals
 )
 
-from syntax_analyzer.statement_rules import (
+from syntax_analyzer.grammar.statement_rules import (
     build_statement_grammar
 )
 

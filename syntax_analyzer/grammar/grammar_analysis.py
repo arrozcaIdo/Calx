@@ -5,7 +5,7 @@ Provides the foundation for constructing the
 LL(1) predictive parsing table.
 """
 
-from syntax_analyzer.grammar import EPSILON
+from syntax_analyzer.grammar.grammar import EPSILON
 
 
 END_MARKER = "EOF"
@@ -271,7 +271,7 @@ if __name__ == "__main__":
 
     import sys
 
-    from syntax_analyzer.statement_rules import (
+    from syntax_analyzer.grammar.statement_rules import (
         build_statement_grammar
     )
 

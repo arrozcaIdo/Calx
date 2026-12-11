@@ -11,3 +11,7 @@ __pycache__/
 
 # Testing cache
 .pytest_cache/
+
+# Operating system metadata
+.DS_Store
+Thumbs.db

@@ -11,9 +11,9 @@ from syntax_analyzer.parse_tree import (
     format_tree
 )
 
-from syntax_analyzer.token_model import Token
-from syntax_analyzer.token_preparation import prepare_tokens
-from syntax_analyzer.terminals import get_bnf_terminal
+from syntax_analyzer.tokens.token_model import Token
+from syntax_analyzer.tokens.token_preparation import prepare_tokens
+from syntax_analyzer.tokens.terminals import get_bnf_terminal
 from syntax_analyzer.calx_parser import CalxParser
 
 

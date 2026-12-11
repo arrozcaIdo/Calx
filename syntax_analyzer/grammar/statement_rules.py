@@ -7,8 +7,8 @@ cannot choose between, then reuses the existing pipeline
 (left recursion elimination and left factoring).
 """
 
-from syntax_analyzer.grammar import Grammar
-from syntax_analyzer.grammar_adaptation import (
+from syntax_analyzer.grammar.grammar import Grammar
+from syntax_analyzer.grammar.grammar_adaptation import (
     build_adapted_grammar,
     eliminate_direct_left_recursion,
     find_reachable_nonterminals,

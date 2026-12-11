@@ -4,9 +4,9 @@ Interface between Calx lexical tokens and
 the original BNF grammar terminals.
 """
 
-from syntax_analyzer.token_preparation import prepare_tokens
-from syntax_analyzer.terminals import get_bnf_terminal
-from syntax_analyzer.grammar_adaptation import build_adapted_grammar
+from syntax_analyzer.tokens.token_preparation import prepare_tokens
+from syntax_analyzer.tokens.terminals import get_bnf_terminal
+from syntax_analyzer.grammar.grammar_adaptation import build_adapted_grammar
 
 
 class AlignedToken:

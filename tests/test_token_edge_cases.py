@@ -3,9 +3,9 @@
 Edge-case tests for the DFA-to-PDA token interface.
 """
 
-from calx_lexer import tokenize
-from syntax_analyzer.token_model import Token
-from syntax_analyzer.token_preparation import prepare_tokens
+from lexical_analyzer.calx_lexer import tokenize
+from syntax_analyzer.tokens.token_model import Token
+from syntax_analyzer.tokens.token_preparation import prepare_tokens
 
 
 test_cases = {

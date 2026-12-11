@@ -6,8 +6,8 @@ token structure produced by the lexical analyzer.
 The original grammar remains unchanged.
 """
 
-from syntax_analyzer.grammar import Grammar, EPSILON
-from syntax_analyzer.grammar_rules import build_original_grammar
+from syntax_analyzer.grammar.grammar import Grammar, EPSILON
+from syntax_analyzer.grammar.grammar_rules import build_original_grammar
 
 
 # ==================================================

@@ -1,11 +1,8 @@
 import html
+import json
 import os
-import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs
-
-# Allow running directly from syntax_analyzer/UI/
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
 from syntax_analyzer.calx_parser import CalxParser
 from syntax_analyzer.diagnostics import build_diagnostic, format_diagnostic
@@ -15,11 +12,23 @@ from syntax_analyzer.domain_blocks import (
     read_theory,
     summarize,
 )
-from syntax_analyzer.semantics import SemanticAnalyzer
+from semantic_analyzer.semantics import SemanticAnalyzer
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-TEMPLATE_PATH = os.path.join(BASE_DIR, "syntax_index.html")
-STYLE_PATH = os.path.join(BASE_DIR, "syntax_style.css")
+BASE_DIR = os.path.dirname(
+    os.path.abspath(__file__)
+)
+
+TEMPLATE_PATH = os.path.join(
+    BASE_DIR,
+    "templates",
+    "syntax.html"
+)
+
+STYLE_PATH = os.path.join(
+    BASE_DIR,
+    "static",
+    "syntax_style.css"
+)
 
 PARSER = CalxParser()
 
@@ -217,7 +226,7 @@ def render_trace_html(trace) -> str:
     """
 
 
-def build_output_html(code: str, include_trace: bool = False) -> tuple[str, str, int, int, str]:
+def build_output_html(code: str, include_trace: bool = False) -> tuple[str, str, int, int, str, list[int]]:
     if not code.strip():
         empty_html = """
         <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 p-6 select-none">
@@ -228,7 +237,7 @@ def build_output_html(code: str, include_trace: bool = False) -> tuple[str, str,
         </div>
         """
         idle_badge = '<span class="px-2 py-0.5 rounded bg-slate-900 text-slate-400 border border-calx-border text-[10px]">IDLE</span>'
-        return empty_html, idle_badge, 0, 0, "Trace: off"
+        return empty_html, idle_badge, 0, 0, "Trace: off", []
 
     result = PARSER.parse_source(code, trace=include_trace)
     step_count = len(result.trace)
@@ -297,7 +306,9 @@ def build_output_html(code: str, include_trace: bool = False) -> tuple[str, str,
           </div>
         </div>
         """
-        return output_html, status_badge, result.consumed, step_count, step_meta
+        error_lines = sorted({line for _, _, line in sem_report["errors"]
+                              if isinstance(line, int) and line > 0})
+        return output_html, status_badge, result.consumed, step_count, step_meta, error_lines
 
     # Rejected / Diagnostic view
     status_badge = '<span class="px-2 py-0.5 rounded bg-rose-950/90 text-rose-300 border border-rose-700/70 text-[10px] font-semibold">REJECTED</span>'
@@ -321,7 +332,7 @@ def build_output_html(code: str, include_trace: bool = False) -> tuple[str, str,
       {trace_section}
     </div>
     """
-    return output_html, status_badge, result.consumed, step_count, step_meta
+    return output_html, status_badge, result.consumed, step_count, step_meta, [diag.line] if diag.line else []
 
 
 class CalxSyntaxHandler(BaseHTTPRequestHandler):
@@ -329,9 +340,10 @@ class CalxSyntaxHandler(BaseHTTPRequestHandler):
         with open(TEMPLATE_PATH, "r", encoding="utf-8") as f:
             page = f.read()
 
-        output_html, status_badge, consumed, step_count, step_meta = build_output_html(
+        output_html, status_badge, consumed, step_count, step_meta, error_lines = build_output_html(
             code, include_trace
         )
+        page = page.replace("{{ERROR_LINES}}", html.escape(json.dumps(error_lines), quote=True))
         page = page.replace("{{CODE_VALUE}}", html.escape(code))
         page = page.replace("{{TRACE_CHECKED}}", "checked" if include_trace else "")
         page = page.replace("{{STATUS_BADGE}}", status_badge)
@@ -367,12 +379,3 @@ class CalxSyntaxHandler(BaseHTTPRequestHandler):
         code = form_data.get("code", [""])[0]
         include_trace = "trace" in form_data
         self.render_page(code, include_trace=include_trace)
-
-
-if __name__ == "__main__":
-    server = HTTPServer(("127.0.0.1", 8001), CalxSyntaxHandler)
-    print("========================================")
-    print(" Calx Syntax Analyzer Terminal")
-    print(" Running at: http://localhost:8001")
-    print("========================================")
-    server.serve_forever()

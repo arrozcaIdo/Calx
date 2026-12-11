@@ -3,16 +3,16 @@
 Tests for ordinary and formatted string alignment.
 """
 
-from syntax_analyzer.grammar_alignment import (
+from syntax_analyzer.grammar.grammar_alignment import (
     prepare_parser_input,
     find_unaligned_tokens
 )
 
-from syntax_analyzer.grammar_rules import (
+from syntax_analyzer.grammar.grammar_rules import (
     build_original_grammar
 )
 
-from syntax_analyzer.grammar_adaptation import (
+from syntax_analyzer.grammar.grammar_adaptation import (
     build_adapted_grammar,
     adapt_string_grammar,
     STRING_RULES

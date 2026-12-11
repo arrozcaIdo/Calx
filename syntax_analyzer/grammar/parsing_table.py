@@ -5,9 +5,9 @@ Uses FIRST and FOLLOW sets to determine production
 selection and detect LL(1) grammar conflicts.
 """
 
-from syntax_analyzer.grammar import EPSILON
+from syntax_analyzer.grammar.grammar import EPSILON
 
-from syntax_analyzer.grammar_analysis import (
+from syntax_analyzer.grammar.grammar_analysis import (
     END_MARKER,
     first_of_sequence,
     compute_first_sets,
@@ -332,7 +332,7 @@ def display_parsing_table_report(grammar):
 
 if __name__ == "__main__":
 
-    from syntax_analyzer.statement_rules import (
+    from syntax_analyzer.grammar.statement_rules import (
         build_statement_grammar
     )
 

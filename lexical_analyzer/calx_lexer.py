@@ -329,7 +329,7 @@ def emit_token(tokens, token_type, lexeme, text, start, parser_mode=False):
     or the position-aware parser format.
     """
     if parser_mode:
-        from syntax_analyzer.token_model import Token
+        from syntax_analyzer.tokens.token_model import Token
 
         line = text.count("\n", 0, start) + 1
         column = start - text.rfind("\n", 0, start)

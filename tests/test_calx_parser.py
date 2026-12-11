@@ -4,9 +4,9 @@ Tests for the Calx table-driven predictive PDA.
 
 import unittest
 
-from syntax_analyzer.grammar import Grammar, EPSILON
+from syntax_analyzer.grammar.grammar import Grammar, EPSILON
 
-from syntax_analyzer.token_model import Token
+from syntax_analyzer.tokens.token_model import Token
 
 from syntax_analyzer.calx_parser import CalxParser
 

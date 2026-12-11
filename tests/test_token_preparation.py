@@ -1,6 +1,6 @@
 
-from calx_lexer import tokenize
-from syntax_analyzer.token_model import Token
+from lexical_analyzer.calx_lexer import tokenize
+from syntax_analyzer.tokens.token_model import Token
 
 
 test_cases = {

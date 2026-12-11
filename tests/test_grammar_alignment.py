@@ -2,15 +2,15 @@
 """
 Tests for basic BNF terminal alignment.
 """
-from syntax_analyzer.grammar_adaptation import build_adapted_grammar
+from syntax_analyzer.grammar.grammar_adaptation import build_adapted_grammar
 
-from syntax_analyzer.grammar_alignment import (
+from syntax_analyzer.grammar.grammar_alignment import (
     prepare_parser_input,
     align_tokens,
     find_unaligned_tokens
 )
 
-from syntax_analyzer.token_preparation import prepare_tokens
+from syntax_analyzer.tokens.token_preparation import prepare_tokens
 
 
 TEST_CASES = [
