@@ -36,6 +36,83 @@
       .calx-navbar > :last-child {
         justify-self: end;
       }
+
+      .calx-editor {
+          display: flex;
+          flex: 1;
+          min-height: 0;
+          overflow: hidden;
+          background: rgba(11, 17, 32, 0.7);
+      }
+
+      .line-numbers,
+      .calx-source {
+          font-family: "Fira Code", monospace;
+          font-size: 14px;
+          line-height: 24px;
+          padding-top: 16px;
+          padding-bottom: 16px;
+          box-sizing: border-box;
+      }
+
+      .line-numbers {
+          flex-shrink: 0;
+          width: 52px;
+          padding-right: 12px;
+          text-align: right;
+          color: #64748b;
+          background: rgba(15, 23, 42, 0.65);
+          border-right: 1px solid #1e293b;
+          white-space: pre;
+          overflow: hidden;
+          user-select: none;
+      }
+
+      .calx-source {
+          flex: 1;
+          min-width: 0;
+          width: 100%;
+          height: 100%;
+          padding-left: 16px;
+          padding-right: 16px;
+          background: transparent;
+          border: none;
+          outline: none;
+          resize: none;
+          overflow: auto;
+          white-space: pre;
+          tab-size: 4;
+      }
+      .calx-panel-header {
+          height: 54px;
+          min-height: 54px;
+          flex-shrink: 0;
+          box-sizing: border-box;
+      }
+
+      .line-numbers .line-number {
+          display: block;
+          height: 24px;
+          line-height: 24px;
+      }
+
+      .line-numbers .error-line {
+          color: #f87171;
+          background: rgba(239, 68, 68, 0.15);
+          font-weight: 600;
+      }
+
+
+      .calx-editor { position: relative; }
+      .calx-source { position: relative; z-index: 1; }
+      .calx-error-overlay {
+        position: absolute; left: 52px; right: 0; top: 0; bottom: 0;
+        overflow: hidden; pointer-events: none;
+      }
+      .calx-error-band {
+        position: absolute; left: 0; right: 0; height: 24px;
+        background: rgba(239, 68, 68, 0.10);
+      }
     </style>
   </head>
   <body
@@ -117,7 +194,7 @@
       <!-- Header Controls (Pure HTML Links) -->
       <div class="flex items-center gap-2.5 text-xs">
         <a
-          href="/"
+          href="/syntax" data-clear-source
           class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-calx-border hover:border-yellow-400/40 transition flex items-center gap-1.5 font-medium shadow-sm"
         >
           <svg
@@ -141,6 +218,7 @@
         >
           Help
         </a>
+
       </div>
     </header>
 
@@ -150,57 +228,88 @@
     >
       <!-- LEFT PANEL: Multi-line Code Input Form -->
       <form
-        method="POST"
-        action="/syntax"
-        class="bg-calx-panel border border-calx-border rounded-xl shadow-2xl flex flex-col min-h-0 overflow-hidden"
+          method="POST"
+          action="/syntax"
+          class="bg-calx-panel border border-calx-border rounded-xl shadow-2xl flex flex-col min-h-0 overflow-hidden"
       >
-        <div
-          class="bg-calx-header border-b border-calx-border px-4 py-2.5 flex items-center justify-between gap-2 select-none shrink-0"
-        >
-          <div class="flex items-center gap-2">
-            <div class="flex items-center gap-1.5 mr-1.5">
-              <span
-                class="w-3 h-3 rounded-full bg-rose-500/85 inline-block"
-              ></span>
-              <span
-                class="w-3 h-3 rounded-full bg-yellow-400/90 inline-block"
-              ></span>
-              <span
-                class="w-3 h-3 rounded-full bg-emerald-500/85 inline-block"
-              ></span>
-            </div>
-            <span class="text-xs font-mono font-semibold text-slate-200"
-              >Calx Source Editor</span
-            >
-            <span
-              class="text-[10px] font-mono bg-sky-500/10 text-sky-300 px-2 py-0.5 rounded border border-sky-500/25"
-              >.clx</span
-            >
+          <!-- Panel Header -->
+          <div
+              class="calx-panel-header bg-calx-header border-b border-calx-border px-4 py-2.5 flex items-center justify-between gap-2 select-none shrink-0"
+          >
+              <!-- Editor Branding -->
+              <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-1.5 mr-1.5">
+                      <span class="w-3 h-3 rounded-full bg-rose-500/85 inline-block"></span>
+                      <span class="w-3 h-3 rounded-full bg-yellow-400/90 inline-block"></span>
+                      <span class="w-3 h-3 rounded-full bg-emerald-500/85 inline-block"></span>
+                  </div>
+
+                  <span class="text-xs font-mono font-semibold text-slate-200 whitespace-nowrap">
+                      Calx Source Editor
+                  </span>
+
+                  <span
+                      class="text-[10px] font-mono bg-sky-500/10 text-sky-300 px-2 py-0.5 rounded border border-sky-500/25"
+                  >
+                      .clx
+                  </span>
+              </div>
+
+              <!-- Editor Controls -->
+              <div class="flex items-center gap-3 shrink-0">
+                  <label
+                      class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer whitespace-nowrap"
+                  >
+                      <input
+                          type="checkbox"
+                          name="trace"
+                          value="1"
+                          {{TRACE_CHECKED}}
+                          class="accent-yellow-400"
+                      />
+                      PDA Trace
+                  </label>
+
+                  <button
+                      type="submit"
+                      class="px-3 py-1.5 rounded-lg bg-yellow-400/15 hover:bg-yellow-400/25 text-yellow-300 border border-yellow-400/40 transition font-medium text-xs cursor-pointer"
+                  >
+                      Parse
+                  </button>
+              </div>
           </div>
 
-          <button
-            type="submit"
-            class="px-3 py-1.5 rounded-lg bg-yellow-400/15 hover:bg-yellow-400/25 text-yellow-300 border border-yellow-400/40 transition font-medium text-xs cursor-pointer"
-          >
-            Parse
-          </button>
-        </div>
+          <!-- Source Editor -->
+          <div class="calx-editor" data-error-lines="{{ERROR_LINES}}">
+              <!-- Line Numbers -->
+              <div
+                  class="line-numbers"
+                  aria-hidden="true"
+              >1</div>
 
-        <!-- Full-Height Multi-line Editor -->
-        <div class="flex-1 flex flex-col min-h-0 bg-calx-bg/70">
-          <textarea
-            name="code"
-            spellcheck="false"
-            class="flex-1 w-full h-full bg-transparent text-slate-100 font-mono text-xs sm:text-sm p-4 outline-none resize-none leading-relaxed placeholder:text-slate-600"
-          >
-{{CODE_VALUE}}</textarea
-          >
-        </div>
+              <!-- Source Code Input -->
+              <textarea
+                  name="code"
+                  spellcheck="false"
+                  wrap="off"
+                  class="calx-source text-slate-100"
+              >{{CODE_VALUE}}</textarea>
+          </div>
 
         <!-- Left Footer -->
-        <div
-          class="bg-calx-header border-t border-calx-border px-4 py-2 text-[11px] text-slate-400 flex items-center justify-between gap-2 font-mono shrink-0"
-        ></div>
+        <div class="bg-calx-header border-t border-calx-border px-4 py-2 text-[11px] text-slate-400 flex items-center justify-between gap-2 font-mono shrink-0">
+            <span id="cursor-position">
+                Ln 1, Col 1
+            </span>
+
+            <div class="flex items-center gap-4">
+                <span id="source-lines">1 line</span>
+                <span id="source-characters">0 chars</span>
+                <span>UTF-8</span>
+                <span class="text-sky-400">Calx</span>
+            </div>
+
+        </div>
       </form>
 
       <!-- RIGHT PANEL: Syntax Analyzer Terminal Output -->
@@ -208,7 +317,7 @@
         class="bg-calx-panel border border-calx-border rounded-xl shadow-2xl flex flex-col min-h-0 overflow-hidden"
       >
         <div
-          class="bg-calx-header border-b border-calx-border px-4 py-2.5 flex items-center justify-between gap-2 select-none shrink-0"
+          class="calx-panel-header bg-calx-header border-b border-calx-border px-4 py-2.5 flex items-center justify-between gap-2 select-none shrink-0"
         >
           <div class="flex items-center gap-2">
             <div class="flex items-center gap-1.5 mr-1.5">
@@ -236,12 +345,20 @@
           >
             {{STATUS_BADGE}}
             <span>Consumed: {{CONSUMED_COUNT}}</span>
+            <button
+            type="button"
+            id="copy-output"
+            title="Copy analyzer output"
+            class="px-2 py-1 rounded-md border border-calx-border text-slate-400 hover:text-yellow-300 hover:bg-yellow-400/10 transition text-xs"
+        >
+            Copy
+        </button>
           </div>
         </div>
 
         <!-- Server-Rendered Output Scroll Area -->
         <div
-          class="flex-1 p-4 font-mono text-xs sm:text-sm overflow-y-auto space-y-3 leading-relaxed"
+          class="flex-1 p-4 font-mono text-xs sm:text-sm overflow-y-auto space-y-3 leading-relaxed" id="analyzer-output"
         >
           {{OUTPUT_HTML}}
         </div>
@@ -449,6 +566,7 @@
               this.value.slice(0, start) + indent + this.value.slice(end);
             this.selectionStart = this.selectionEnd = start + indent.length;
           }
+          this.dispatchEvent(new Event("input", { bubbles: true }));
         });
       }
     </script>

@@ -2,9 +2,9 @@
 """
 Tests for the complete original Calx CFG.
 """
-from syntax_analyzer.grammar import Grammar, EPSILON
+from syntax_analyzer.grammar.grammar import Grammar, EPSILON
 
-from syntax_analyzer.grammar_adaptation import (
+from syntax_analyzer.grammar.grammar_adaptation import (
     build_adapted_grammar,
     build_transformed_grammar,
     find_direct_left_recursion,
@@ -13,7 +13,7 @@ from syntax_analyzer.grammar_adaptation import (
     find_left_recursive_nonterminals
 )
 
-from syntax_analyzer.grammar_adaptation import (
+from syntax_analyzer.grammar.grammar_adaptation import (
     longest_common_prefix,
     find_common_prefixes,
     left_factor_grammar,
@@ -21,7 +21,7 @@ from syntax_analyzer.grammar_adaptation import (
 )
 
 
-from syntax_analyzer.grammar_rules import (
+from syntax_analyzer.grammar.grammar_rules import (
     GRAMMAR_SECTIONS,
     build_original_grammar
 )
@@ -41,7 +41,7 @@ EXPECTED_COUNTS = {
     "Function Definitions and Returns": (2, 6)
 }
 
-from syntax_analyzer.grammar_adaptation import validate_final_grammar
+from syntax_analyzer.grammar.grammar_adaptation import validate_final_grammar
 
 grammar = build_original_grammar()
 

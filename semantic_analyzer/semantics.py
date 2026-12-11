@@ -1,7 +1,7 @@
 try:
-    from syntax_analyzer.registry import resolve_compound
+    from semantic_analyzer.registry import resolve_compound
 except ImportError:
-    from registry import resolve_compound
+    from semantic_analyzer.registry import resolve_compound
 
 
 class SemanticError(Exception):
@@ -320,7 +320,7 @@ class SemanticAnalyzer:
                 string_value,
             )
         except ImportError:
-            from domain_blocks import (
+            from syntax_analyzer.domain_blocks import (
                 read_reaction,
                 read_task,
                 read_theory,

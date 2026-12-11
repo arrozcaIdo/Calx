@@ -8,7 +8,7 @@ grammar and predictive parsing table.
 from dataclasses import dataclass, field
 from typing import Optional
 
-from syntax_analyzer.token_model import Token
+from syntax_analyzer.tokens.token_model import Token
 from syntax_analyzer.parse_tree import ParseNode
 
 from syntax_analyzer.diagnostics import (
@@ -17,25 +17,25 @@ from syntax_analyzer.diagnostics import (
     format_diagnostic
 )
 
-from syntax_analyzer.token_preparation import (
+from syntax_analyzer.tokens.token_preparation import (
     prepare_tokens
 )
 
-from syntax_analyzer.terminals import (
+from syntax_analyzer.tokens.terminals import (
     get_bnf_terminal
 )
 
-from syntax_analyzer.grammar import EPSILON
+from syntax_analyzer.grammar.grammar import EPSILON
 
-from syntax_analyzer.grammar_analysis import (
+from syntax_analyzer.grammar.grammar_analysis import (
     END_MARKER
 )
 
-from syntax_analyzer.statement_rules import (
+from syntax_analyzer.grammar.statement_rules import (
     build_statement_grammar
 )
 
-from syntax_analyzer.parsing_table import (
+from syntax_analyzer.grammar.parsing_table import (
     build_parsing_table,
     find_table_conflicts,
     get_production,

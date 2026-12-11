@@ -10,7 +10,7 @@ from syntax_analyzer.calx_parser import (
     ParseError
 )
 
-from syntax_analyzer.token_model import Token
+from syntax_analyzer.tokens.token_model import Token
 
 from syntax_analyzer.diagnostics import (
     describe_terminal,

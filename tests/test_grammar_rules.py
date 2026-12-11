@@ -3,9 +3,9 @@
 Tests for the original Calx BNF production rules.
 """
 
-from syntax_analyzer.grammar import Grammar
+from syntax_analyzer.grammar.grammar import Grammar
 
-from syntax_analyzer.grammar_rules import (
+from syntax_analyzer.grammar.grammar_rules import (
     START_SYMBOL,
     PROGRAM_RULES,
     EXPRESSION_RULES

@@ -9,7 +9,7 @@ utilities for syntax and semantic analysis.
 from dataclasses import dataclass, field
 from typing import Optional
 
-from syntax_analyzer.token_model import Token
+from syntax_analyzer.tokens.token_model import Token
 
 
 # ==================================================

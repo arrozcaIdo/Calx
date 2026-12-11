@@ -4,16 +4,16 @@ Regression tests for FIRST and FOLLOW analysis.
 
 import unittest
 
-from syntax_analyzer.grammar import Grammar, EPSILON
+from syntax_analyzer.grammar.grammar import Grammar, EPSILON
 
-from syntax_analyzer.grammar_analysis import (
+from syntax_analyzer.grammar.grammar_analysis import (
     END_MARKER,
     first_of_sequence,
     compute_first_sets,
     compute_follow_sets
 )
 
-from syntax_analyzer.statement_rules import (
+from syntax_analyzer.grammar.statement_rules import (
     build_statement_grammar
 )
 

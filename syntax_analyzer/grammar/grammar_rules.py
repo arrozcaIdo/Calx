@@ -609,7 +609,7 @@ def build_original_grammar():
     No grammar transformations are applied.
     """
 
-    from syntax_analyzer.grammar import Grammar
+    from syntax_analyzer.grammar.grammar import Grammar
 
     grammar = Grammar(START_SYMBOL)
 

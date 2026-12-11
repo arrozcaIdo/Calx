@@ -1,5 +1,5 @@
-from registry import ELEMENTS, COMPOUNDS, resolve_compound, parse_formula_string
-from semantics import (
+from semantic_analyzer.registry import ELEMENTS, COMPOUNDS, resolve_compound, parse_formula_string
+from semantic_analyzer.semantics import (
     SemanticAnalyzer,
     CalxType,
     DIM_VECTORS,

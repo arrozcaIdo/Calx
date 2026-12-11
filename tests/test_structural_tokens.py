@@ -1,5 +1,5 @@
 
-from syntax_analyzer.token_preparation import prepare_tokens
+from syntax_analyzer.tokens.token_preparation import prepare_tokens
 
 
 test_cases = {

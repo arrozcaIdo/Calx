@@ -1,13 +1,18 @@
 import html
+import json
 import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from calx_lexer import tokenize
-from syntax_analyzer.UI.syntax_server import CalxSyntaxHandler
+from lexical_analyzer.calx_lexer import tokenize
+from web.syntax_output import CalxSyntaxHandler
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-TEMPLATE_PATH = os.path.join(BASE_DIR, "index.html")
+TEMPLATE_PATH = os.path.join(
+    BASE_DIR,
+    "templates",
+    "lexical.html"
+)
 
 
 def badge_class(tok_type: str) -> str:
@@ -92,6 +97,11 @@ class CalxHandler(BaseHTTPRequestHandler):
             page = f.read()
 
         output_html, token_count = build_output_html(code)
+        error_lines = sorted({
+            token.line for token in tokenize(code, parser_mode=True)
+            if token.type == "LEXICAL_ERROR" and token.line > 0
+        }) if code.strip() else []
+        page = page.replace("{{ERROR_LINES}}", html.escape(json.dumps(error_lines), quote=True))
         page = page.replace("{{CODE_VALUE}}", html.escape(code))
         page = page.replace("{{TOKEN_COUNT}}", str(token_count))
         page = page.replace("{{OUTPUT_HTML}}", output_html)
@@ -141,6 +151,7 @@ class UnifiedCalxHandler(CalxHandler):
         if path == "/navigation.js":
             script_path = os.path.join(
                 BASE_DIR,
+                "static",
                 "navigation.js"
             )
 
@@ -159,7 +170,7 @@ class UnifiedCalxHandler(CalxHandler):
             self.end_headers()
             self.wfile.write(script)
             return
-          
+
         self.send_error(404, "Page not found")
 
     def do_POST(self):
@@ -195,7 +206,7 @@ class UnifiedCalxHandler(CalxHandler):
             CalxHandler.render_page(self, code)
 
 
-if __name__ == "__main__":
+def run_server():
     server = HTTPServer(
         ("127.0.0.1", 8000),
         UnifiedCalxHandler
@@ -215,3 +226,7 @@ if __name__ == "__main__":
         print("\nCalx server stopped.")
     finally:
         server.server_close()
+
+
+if __name__ == "__main__":
+    run_server()

@@ -9,8 +9,8 @@ without modifying the parser's recognition logic.
 from dataclasses import dataclass
 from typing import Optional
 
-from syntax_analyzer.terminals import get_bnf_terminal
-from syntax_analyzer.grammar_rules import TYPE_RULES
+from syntax_analyzer.tokens.terminals import get_bnf_terminal
+from syntax_analyzer.grammar.grammar_rules import TYPE_RULES
 
 # ==================================================
 # HUMAN-READABLE TERMINAL DESCRIPTIONS

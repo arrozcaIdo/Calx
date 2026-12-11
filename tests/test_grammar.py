@@ -3,7 +3,7 @@
 Tests for the Calx CFG representation.
 """
 
-from syntax_analyzer.grammar import Grammar, EPSILON
+from syntax_analyzer.grammar.grammar import Grammar, EPSILON
 
 
 grammar = Grammar("Expression")
