@@ -1,9 +1,10 @@
 import html
 import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, urlparse
 
 from calx_lexer import tokenize
+from syntax_analyzer.UI.syntax_server import CalxSyntaxHandler
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE_PATH = os.path.join(BASE_DIR, "index.html")
@@ -112,11 +113,105 @@ class CalxHandler(BaseHTTPRequestHandler):
         code = form_data.get("code", [""])[0]
         self.render_page(code)
 
+class UnifiedCalxHandler(CalxHandler):
+
+    def do_GET(self):
+        path = urlparse(self.path).path
+
+        # Lexical analyzer
+        if path in ("/", "/lexical"):
+            CalxHandler.render_page(self, "")
+            return
+
+        # Syntax and semantic analyzer
+        if path == "/syntax":
+            CalxSyntaxHandler.render_page(
+                self,
+                "",
+                include_trace=False
+            )
+            return
+
+        # Syntax analyzer stylesheet
+        if path == "/syntax_style.css":
+            CalxSyntaxHandler.do_GET(self)
+            return
+
+        # Shared analyzer navigation
+        if path == "/navigation.js":
+            script_path = os.path.join(
+                BASE_DIR,
+                "navigation.js"
+            )
+
+            with open(script_path, "rb") as f:
+                script = f.read()
+
+            self.send_response(200)
+            self.send_header(
+                "Content-Type",
+                "application/javascript; charset=utf-8"
+            )
+            self.send_header(
+                "Content-Length",
+                str(len(script))
+            )
+            self.end_headers()
+            self.wfile.write(script)
+            return
+          
+        self.send_error(404, "Page not found")
+
+    def do_POST(self):
+        path = urlparse(self.path).path
+
+        if path not in ("/", "/lexical", "/syntax"):
+            self.send_error(404, "Page not found")
+            return
+
+        content_length = int(
+            self.headers.get("Content-Length", 0)
+        )
+
+        raw_body = self.rfile.read(
+            content_length
+        ).decode("utf-8")
+
+        form_data = parse_qs(
+            raw_body,
+            keep_blank_values=True
+        )
+
+        code = form_data.get("code", [""])[0]
+        include_trace = "trace" in form_data
+
+        if path == "/syntax":
+            CalxSyntaxHandler.render_page(
+                self,
+                code,
+                include_trace=include_trace
+            )
+        else:
+            CalxHandler.render_page(self, code)
+
 
 if __name__ == "__main__":
-    server = HTTPServer(("127.0.0.1", 8000), CalxHandler)
-    print("========================================")
-    print(" Calx Lexical Analyzer Terminal")
-    print(" Running at: http://localhost:8000")
-    print("========================================")
-    server.serve_forever()
+    server = HTTPServer(
+        ("127.0.0.1", 8000),
+        UnifiedCalxHandler
+    )
+
+    print("=" * 50)
+    print(" Calx Language Analyzer")
+    print(" Lexical, Syntax, and Semantic Analysis")
+    print("=" * 50)
+    print(" Lexical: http://localhost:8000/lexical")
+    print(" Syntax:  http://localhost:8000/syntax")
+    print("=" * 50)
+
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nCalx server stopped.")
+    finally:
+        server.server_close()
