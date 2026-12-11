@@ -1,5 +1,5 @@
 try:
-    from syntax_analyzer.registry import resolve_compound
+    from semantic_analyzer.registry import resolve_compound
 except ImportError:
     from registry import resolve_compound
 
