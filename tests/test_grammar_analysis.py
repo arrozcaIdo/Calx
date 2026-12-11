@@ -270,7 +270,9 @@ class TestCalxGrammarAnalysis(unittest.TestCase):
             "for",
             "reaction",
             "theory",
-            "task"
+            "task",
+            "def",
+            "return",
         }
 
         self.assertEqual(

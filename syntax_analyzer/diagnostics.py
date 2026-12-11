@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from syntax_analyzer.terminals import get_bnf_terminal
-
+from syntax_analyzer.grammar_rules import TYPE_RULES
 
 # ==================================================
 # HUMAN-READABLE TERMINAL DESCRIPTIONS
@@ -109,6 +109,11 @@ def get_source_line(source, line):
 # DIAGNOSTIC CLASSIFICATION
 # ==================================================
 
+UNIT_STARTERS = {
+    production[0]
+    for production in TYPE_RULES["unit"]
+}
+
 EXPRESSION_STARTERS = {
 
     "ID",
@@ -125,8 +130,8 @@ EXPRESSION_STARTERS = {
     "contract",
     "range",
     "not"
-}
 
+} | UNIT_STARTERS
 
 def expects_expression(expected):
     """Identify expression-starting terminal sets."""

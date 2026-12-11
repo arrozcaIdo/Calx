@@ -305,7 +305,8 @@ class TestCalxParsingTable(unittest.TestCase):
 
         expected = {
             "ID", "print", "run", "if",
-            "for", "reaction", "theory", "task"
+            "for", "reaction", "theory", "task",
+            "def", "return",
         }
 
         self.assertEqual(

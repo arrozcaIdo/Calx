@@ -19,6 +19,7 @@ TEST_SUITES = {
     "test_parse_tree": 25,
     "test_expression_structure": 16,
     "test_diagnostics": 30,
+    "test_functions": 20,
 }
 
 passed = 0
