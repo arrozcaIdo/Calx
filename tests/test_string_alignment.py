@@ -33,7 +33,7 @@ adapted = adapt_string_grammar(original)
 assert "STR_LIT" in original.terminals
 assert "FSTR_LIT" in original.terminals
 
-assert len(original.nonterminals) == 73
+assert len(original.nonterminals) == 75
 
 print("A - Original grammar preservation: PASSED")
 
@@ -62,11 +62,11 @@ production_count = sum(
     for rules in adapted.productions.values()
 )
 
-assert len(adapted.nonterminals) == 77
+assert len(adapted.nonterminals) == 79
 
-assert production_count == 214
+assert production_count == 223
 
-assert len(adapted.terminals) == 123
+assert len(adapted.terminals) == 126
 
 print("D - Adapted grammar counts: PASSED")
 

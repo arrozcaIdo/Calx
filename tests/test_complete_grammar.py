@@ -28,26 +28,17 @@ from syntax_analyzer.grammar_rules import (
 
 
 EXPECTED_COUNTS = {
-
-    "Program Structure and Blocks": (7, 18),
-
+    "Program Structure and Blocks": (7, 20),
     "Declaration Statements": (5, 9),
-
     "Types, Dimensions, and Units": (7, 58),
-
     "Assignment Statements": (2, 6),
-
     "Input/Output Statements": (4, 6),
-
     "Conditional Statements": (4, 8),
-
     "Looping Statements": (1, 1),
-
     "Domain-Specific Blocks": (23, 37),
-
     "Expressions": (13, 36),
-
-    "Literals, Lists, and Calls": (7, 24)
+    "Literals, Lists, and Calls": (7, 25),
+    "Function Definitions and Returns": (2, 6)
 }
 
 from syntax_analyzer.grammar_adaptation import validate_final_grammar
@@ -63,7 +54,7 @@ print("=" * 60)
 print("A - Grammar section counts")
 print("=" * 60)
 
-assert len(GRAMMAR_SECTIONS) == 10
+assert len(GRAMMAR_SECTIONS) == 11
 
 assert set(GRAMMAR_SECTIONS) == set(EXPECTED_COUNTS)
 
@@ -353,14 +344,14 @@ print("T2 - Original grammar preservation: PASSED")
 
 assert transformed.terminals == adapted.terminals
 
-assert len(transformed.terminals) == 123
+assert len(transformed.terminals) == 126
 
 print("T3 - Terminal preservation: PASSED")
 
 
 # Test 4: Nonterminal count
 
-assert len(transformed.nonterminals) == 95
+assert len(transformed.nonterminals) == 97
 
 assert adapted.nonterminals <= transformed.nonterminals
 
@@ -374,7 +365,7 @@ production_count = sum(
     for alternatives in transformed.productions.values()
 )
 
-assert production_count == 232
+assert production_count == 241
 
 print("T5 - Production count: PASSED")
 
@@ -781,12 +772,12 @@ print("F3 - Empty production: PASSED")
 
 conflicts = find_common_prefixes(transformed)
 
-assert len(conflicts) == 16
+assert len(conflicts) == 18
 
 assert sum(
     len(prefixes)
     for prefixes in conflicts.values()
-) == 18
+) == 22
 
 print("F4 - Original common prefix audit: PASSED")
 
@@ -811,7 +802,7 @@ print("F6 - Start symbol preservation: PASSED")
 
 assert factored.terminals == transformed.terminals
 
-assert len(factored.terminals) == 123
+assert len(factored.terminals) == 126
 
 print("F7 - Terminal preservation: PASSED")
 

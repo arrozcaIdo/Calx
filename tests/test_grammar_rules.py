@@ -91,14 +91,14 @@ production_count = sum(
     for alternatives in grammar.productions.values()
 )
 
-assert production_count == 54, (
-    f"Expected 54 productions, got {production_count}"
+assert production_count == 56, (
+    f"Expected 56 productions, got {production_count}"
 )
 print("J - Production count: PASSED")
 
 assert sum(
     len(rules) for rules in PROGRAM_RULES.values()
-) == 18
+) == 20
 
 assert sum(
     len(rules) for rules in EXPRESSION_RULES.values()
