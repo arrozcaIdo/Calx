@@ -1,7 +1,7 @@
 try:
-    from semantic_analyzer.registry import resolve_compound
+    from syntax_analyzer.registry import resolve_compound
 except ImportError:
-    from semantic_analyzer.registry import resolve_compound
+    from registry import resolve_compound
 
 
 class SemanticError(Exception):
@@ -16,19 +16,20 @@ class StoichiometricError(SemanticError):
 
 # Base SI 7-tuple
 DIM_VECTORS = {
-    "Dimensionless": (0, 0, 0, 0, 0, 0, 0),
-    "Length":        (1, 0, 0, 0, 0, 0, 0),
-    "Mass":          (0, 1, 0, 0, 0, 0, 0),
-    "Time":          (0, 0, 1, 0, 0, 0, 0),
-    "Temp":          (0, 0, 0, 0, 1, 0, 0),
+                #     L  M  Ti C Te  A  J
+    "Dimensionless": (0, 0, 0, 0, 0, 0, 0),    # no physical unit
+    "Length":        (1, 0, 0, 0, 0, 0, 0),     
+    "Mass":          (0, 1, 0, 0, 0, 0, 0),    
+    "Time":          (0, 0, 1, 0, 0, 0, 0),    
+    "Temp":          (0, 0, 0, 0, 1, 0, 0),    
     "Amount":        (0, 0, 0, 0, 0, 1, 0),
-    "Volume":        (3, 0, 0, 0, 0, 0, 0),
-    "Pressure":      (-1, 1, -2, 0, 0, 0, 0),
-    "Energy":        (2, 1, -2, 0, 0, 0, 0),
+    "Volume":        (3, 0, 0, 0, 0, 0, 0),     # volume = length^3
+    "Pressure":      (-1, 1, -2, 0, 0, 0, 0),   # p = ma/d^2 or kg * (m/s^2) / m^2 -> kg / m * s^2 -> kg * m^-1 * s^-2
+    "Energy":        (2, 1, -2, 0, 0, 0, 0),    
     "Dipole":        (1, 0, 1, 1, 0, 0, 0),
     "MolarMass":     (0, 1, 0, 0, 0, -1, 0),   # Mass / Amount (custom substances)
-    "MolarEnergy":   (2, 1, -2, 0, 0, -1, 0),  # Energy / Amount (kj/kelvin) 
-    "Data":          (0, 0, 0, 0, 0, 0, 0),
+    "MolarEnergy":   (2, 1, -2, 0, 0, -1, 0),  # Energy / Amount (kj/mol) 
+    "Data":          (0, 0, 0, 0, 0, 0, 0),    # memory (MB, GB)
 }
 
 UNIT_DIMENSIONS = {
@@ -51,35 +52,32 @@ DIM_UNITS = {}
 for _unit, _dim_name in UNIT_DIMENSIONS.items():
     DIM_UNITS.setdefault(_dim_name, []).append(_unit)
 
-
 def describe_dim(dim_vec, unit_lexeme=None):
     name = DIM_NAMES.get(dim_vec, str(dim_vec))
-    if unit_lexeme:
-        return f"{name} ('{unit_lexeme}')"
+    if unit_lexeme: # got Temp ('Kelvin')
+        return f"{name} ('{unit_lexeme}')" #
     units = DIM_UNITS.get(name, [])
-    if units:
+    if units: # expected Energy (units: Joule, kJ, Hartree, eV, kcal/mol, kJ/mol)
         return f"{name} (units: {', '.join(units)})"
     return name
 
-def dim_add(v1, v2):
+def dim_add(v1, v2): # multiplying physical quantities
     return tuple(a + b for a, b in zip(v1, v2))
 
-
-def dim_sub(v1, v2):
+def dim_sub(v1, v2): # dividing physical quantities
     return tuple(a - b for a, b in zip(v1, v2))
 
-
-def dim_pow(v, power):
+def dim_pow(v, power): # raising power; multiplies
     return tuple(a * power for a in v)
 
-
+# descriptor
 class CalxType:
     def __init__(self, base, dim=DIM_VECTORS["Dimensionless"], shape=None):
-        self.base = base
-        self.dim = dim
-        self.shape = shape
+        self.base = base # float, int, bool etc)
+        self.dim = dim # length, temp, etc)
+        self.shape = shape # tuple sizes for tensors
 
-
+# symbol table
 class SemanticAnalyzer:
     def __init__(self):
         self.symbols = {}
@@ -106,6 +104,7 @@ class SemanticAnalyzer:
                 f"Dimensional mismatch in assignment: expected {expected_str}, got {got_str}."
             )
 
+    # check binary operators, left.dim == right.dim
     def check_binary_op(self, op, left, right, right_literal_val=None):
         if op in ("+", "-"):
             if left.dim != right.dim:
@@ -142,6 +141,7 @@ class SemanticAnalyzer:
 
         raise SemanticError(f"Unsupported binary operator '{op}'.")
 
+    # for unit converstions (temp.to(Celsius) or mw.to(g/mol))
     def check_unit_projection(self, expr_type, target_unit):
         target_dim = self._resolve_unit_expr_dim(target_unit)
         if expr_type.dim != target_dim:
@@ -162,6 +162,7 @@ class SemanticAnalyzer:
             return dim_pow(self._resolve_unit_expr_dim(base), int(exp.strip()))
         raise SemanticError(f"Unknown target unit '{unit_expr}' in .to() projection.")
 
+    # . access 
     def check_mol_attribute(self, mol_entity, attr):
         if attr == "formula":
             return CalxType("String"), mol_entity.formula
@@ -169,6 +170,7 @@ class SemanticAnalyzer:
             return CalxType("Float", dim=DIM_VECTORS["MolarMass"]), mol_entity.molecular_weight
         raise SemanticError(f"Type 'mol' has no attribute '.{attr}'.")
 
+    # for einstein summation expressions
     def check_contract(self, indices, operands):
         if "->" not in indices:
             raise SemanticError(f"Invalid contract indices '{indices}': missing '->' projection.")
@@ -201,6 +203,7 @@ class SemanticAnalyzer:
         out_base = "Float" if len(out_shape) == 0 else ("Vector" if len(out_shape) == 1 else "Matrix")
         return CalxType(out_base, dim=result_dim, shape=out_shape or None)
 
+    # for mass and charge conservation; dapat balanced
     def validate_reaction(self, reactants, products):
         lhs_atoms = {}
         rhs_atoms = {}
@@ -229,12 +232,14 @@ class SemanticAnalyzer:
             )
         return True
 
+    # for theory blocks
     def validate_theory(self, directives):
         for req in ("method", "basis"):
             if req not in directives or not directives[req].strip():
                 raise SemanticError(f"theory block missing required directive '{req}'.")
         return True
 
+    #  for HPC validation in task blocks
     def validate_task(self, directives):
         for req in ("scheduler", "cpus", "memory"):
             if req not in directives:
@@ -254,8 +259,8 @@ class SemanticAnalyzer:
     # PARSE TREE SEMANTIC ANALYSIS
     # ==================================================
 
+    # translates type_spec subtree into a CalxType
     def _type_from_node(self, type_node):
-        """Convert a parsed type_spec node into a CalxType."""
         toks = [t.lexeme for t in type_node.tokens()]
         if not toks:
             return CalxType("Unknown")
@@ -270,10 +275,10 @@ class SemanticAnalyzer:
                 dim = dim_add(dim, rhs_dim) if op == "*" else dim_sub(dim, rhs_dim)
                 i += 2
             return CalxType("Float", dim=dim)
-        return CalxType(base)
+        return CalxType(base) # dimensionless default
 
+    # for combined dimensional units (kj/kelvin)
     def _infer_init_unit_dim(self, init_node):
-        """Infer combined physical dimension from compound units like 'kJ / Kelvin'."""
         toks = [t.lexeme for t in init_node.tokens()]
         unit_indices = [i for i, lex in enumerate(toks) if lex in UNIT_DIMENSIONS]
         if not unit_indices:
@@ -284,12 +289,14 @@ class SemanticAnalyzer:
         parts = [toks[i]]
         i += 1
 
+    # exp check 1
         if i + 1 < len(toks) and toks[i] == "^" and toks[i + 1].lstrip("-").isdigit():
             exp = int(toks[i + 1])
             dim = dim_pow(dim, exp)
             parts.append(f"^{exp}")
             i += 2
 
+    # exp check 2
         while i + 1 < len(toks) and toks[i] in ("*", "/") and toks[i + 1] in UNIT_DIMENSIONS:
             op = toks[i]
             rhs_unit = toks[i + 1]
@@ -307,11 +314,9 @@ class SemanticAnalyzer:
 
         return dim, "".join(parts)
 
+    # run semantic checks across a parsed ParseNode tree
+    # main
     def analyze_tree(self, tree):
-        """
-        Run semantic checks across a parsed Calx ParseNode tree.
-        Returns a structured report dict for CLI or UI display.
-        """
         try:
             from syntax_analyzer.domain_blocks import (
                 read_reaction,
@@ -423,7 +428,9 @@ class SemanticAnalyzer:
 
         return {
             "ok": len(errors) == 0,
-            "errors": errors,
-            "checks": checks,
-            "symbols": self.symbols,
+            "errors": errors, # error type, msg, line no.
+            "checks": checks, # pass/fail
+            "symbols": self.symbols, # final symbol table
         }
+
+    
