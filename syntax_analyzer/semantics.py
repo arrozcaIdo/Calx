@@ -7,16 +7,14 @@ except ImportError:
 class SemanticError(Exception):
     pass
 
-
 class DimensionalError(SemanticError):
     pass
-
 
 class StoichiometricError(SemanticError):
     pass
 
 
-# Base SI 7-tuple: (Length, Mass, Time, Current, Temp, Amount, LuminousIntensity)
+# Base SI 7-tuple
 DIM_VECTORS = {
     "Dimensionless": (0, 0, 0, 0, 0, 0, 0),
     "Length":        (1, 0, 0, 0, 0, 0, 0),
@@ -28,8 +26,8 @@ DIM_VECTORS = {
     "Pressure":      (-1, 1, -2, 0, 0, 0, 0),
     "Energy":        (2, 1, -2, 0, 0, 0, 0),
     "Dipole":        (1, 0, 1, 1, 0, 0, 0),
-    "MolarMass":     (0, 1, 0, 0, 0, -1, 0),   # Mass / Amount
-    "MolarEnergy":   (2, 1, -2, 0, 0, -1, 0),  # Energy / Amount
+    "MolarMass":     (0, 1, 0, 0, 0, -1, 0),   # Mass / Amount (custom substances)
+    "MolarEnergy":   (2, 1, -2, 0, 0, -1, 0),  # Energy / Amount (kj/kelvin) 
     "Data":          (0, 0, 0, 0, 0, 0, 0),
 }
 
